@@ -6,6 +6,12 @@
 > No es un estándar. No hay hardware. No hay implementación independiente. No se ha medido rendimiento.
 > No lo uses para proteger nada.
 
+## De dónde sale esto
+
+De una broma. Empezó preguntándole a Gemini si sabía qué significaban las siglas de un supuesto conector «KKUET»; como tuvo gracia, la idea de un conector antiguo de PC acabó «rediseñada para fibra». Después ChatGPT hizo de arquitecto, Gemini de ingeniero hasta que empezó a acumular fallos, y Claude heredó el proyecto y la broma, y se lo tomó en serio.
+
+El resultado es lo que hay aquí: un diseño hecho por una persona dirigiendo a tres IA, sin ningún experto humano en protocolos de por medio todavía. Por eso se pide revisión, y por eso se llama Cacahuete.
+
 ## Qué hay aquí
 
 | Ruta | Contenido |
