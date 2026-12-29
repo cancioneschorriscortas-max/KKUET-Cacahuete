@@ -1,0 +1,1092 @@
+{
+ "P_persistencia_y_reloj": {
+  "parametros": {
+   "T_HOLDOVER_MAX_s": 259200,
+   "T_BOOT_SYNC_s": 600,
+   "FLOOR_STEP_s": 3600,
+   "T_SESSION_MAX_s": 86400,
+   "T_REVALIDATE_s": 300
+  },
+  "formato_estado_KKS3": "'KKS3' || Boot(4) || Write_Index(4) || Anchor(4) || Prev_Chain_Hash(32) || Time_Floor(8) || Own_Epoch(8) || NT(4) || NT x [Target(32) || Epoca(8)] || NS(4) || NS x [Issuer_Key_ID(32) || SRL_Number(8) || SHA-256(lista)(32)] || HMAC-SHA256(32)",
+  "pruebas": [
+   {
+    "id": "P-01",
+    "objetivo": "Reproducir: la cota por quorum se pierde al reiniciar",
+    "estado_inicial": "codigo R6; cota subida por quorum",
+    "mensaje_o_ataque": "reinicio con el reloj local atrasado",
+    "resultado_esperado": "cota antes > 0: True; cota tras reiniciar: 0; el caducado se acepta: OK",
+    "resultado_obtenido": "cota antes > 0: True; cota tras reiniciar: 0; el caducado se acepta: OK",
+    "coincide": true,
+    "demuestra": "PROBLEMA REPRODUCIDO en el codigo de la ronda 6.",
+    "no_demuestra": "No hay TPM ni flash reales; 'atomico' es una regla escrita, no ejercitada."
+   },
+   {
+    "id": "P-02",
+    "objetivo": "La cota y las listas sobreviven al reinicio",
+    "estado_inicial": "cota por quorum y listas persistidas en KKS3",
+    "mensaje_o_ataque": "reinicio con el reloj local atrasado y sin testigos",
+    "resultado_esperado": "cargado|C17 caducado (cota inferior)|numero de lista de la intermedia: 2",
+    "resultado_obtenido": "cargado|C17 caducado (cota inferior)|numero de lista de la intermedia: 2",
+    "coincide": true,
+    "demuestra": "La logica de referencia da ese veredicto con TPM, flash y reloj simulados.",
+    "no_demuestra": "No hay TPM ni flash reales; 'atomico' es una regla escrita, no ejercitada."
+   },
+   {
+    "id": "P-03",
+    "objetivo": "Lista en disco sustituida por una anterior",
+    "estado_inicial": "el estado registra numero 2 y su hash",
+    "mensaje_o_ataque": "el atacante cambia el fichero de la lista por la numero 1, que tiene firma valida",
+    "resultado_esperado": "cargado|alarma: lista en disco no coincide con el estado|C24 sin lista de revocacion vigente del emisor (sin lista)",
+    "resultado_obtenido": "cargado|alarma: lista en disco no coincide con el estado|C24 sin lista de revocacion vigente del emisor (sin lista)",
+    "coincide": true,
+    "demuestra": "La logica de referencia da ese veredicto con TPM, flash y reloj simulados.",
+    "no_demuestra": "No hay TPM ni flash reales; 'atomico' es una regla escrita, no ejercitada."
+   },
+   {
+    "id": "P-04",
+    "objetivo": "Rollback del fichero de estado a antes de una revocacion",
+    "estado_inicial": "aceptar una lista es cambio critico: ancla TPM",
+    "mensaje_o_ataque": "se restaura el fichero anterior a la lista que revoca a B",
+    "resultado_esperado": "ROLLBACK DETECTADO: ancla TPM",
+    "resultado_obtenido": "ROLLBACK DETECTADO: ancla TPM",
+    "coincide": true,
+    "demuestra": "La logica de referencia da ese veredicto con TPM, flash y reloj simulados.",
+    "no_demuestra": "No hay TPM ni flash reales; 'atomico' es una regla escrita, no ejercitada. En esta prueba cada cambio critico ancla de inmediato; con el intervalo minimo de 10 min de la ronda 5 quedaria pendiente hasta 600 s."
+   },
+   {
+    "id": "P-05",
+    "objetivo": "Cuando se escribe la cota",
+    "estado_inicial": "cota persistida 0",
+    "mensaje_o_ataque": "quorum que sube la cota 700 s; quorum que la sube 8700 s",
+    "resultado_esperado": "escrituras tras el primero: 1; tras el segundo: 2",
+    "resultado_obtenido": "escrituras tras el primero: 1; tras el segundo: 2",
+    "coincide": true,
+    "demuestra": "La cota se escribe cuando supera en 3600 s a la guardada. VENTANA DECLARADA: tras un reinicio puede perderse hasta 1 h de cota.",
+    "no_demuestra": "No hay TPM ni flash reales; 'atomico' es una regla escrita, no ejercitada. El primer quorum sube la cota mas de 3600 s desde 0, por eso escribe."
+   },
+   {
+    "id": "P-06",
+    "objetivo": "Reproducir: lista fechada en el futuro con el nodo sin sincronizar",
+    "estado_inicial": "codigo R6; nodo UNSYNCED",
+    "mensaje_o_ataque": "lista firmada por la CA con fecha 5 anos por delante",
+    "resultado_esperado": "OK; la cota permanente sube 5 anos: True; certificado valido: C17 caducado (cota inferior)",
+    "resultado_obtenido": "OK; la cota permanente sube 5 anos: True; certificado valido: C17 caducado (cota inferior)",
+    "coincide": true,
+    "demuestra": "PROBLEMA REPRODUCIDO: la cota de R6 no baja nunca; el dano era permanente.",
+    "no_demuestra": "No hay TPM ni flash reales; 'atomico' es una regla escrita, no ejercitada."
+   },
+   {
+    "id": "P-07",
+    "objetivo": "La misma lista con las reglas R6.1",
+    "estado_inicial": "nodo UNSYNCED",
+    "mensaje_o_ataque": "llega la lista futura; despues la CA emite la numero 3 con fecha correcta",
+    "resultado_esperado": "OK|C17 caducado (cota inferior)|cota permanente intacta: True|OK|OK",
+    "resultado_obtenido": "OK|C17 caducado (cota inferior)|cota permanente intacta: True|OK|OK",
+    "coincide": true,
+    "demuestra": "La fecha de las listas es una cota aparte que sigue a la lista vigente: un error de la CA lo corrige la propia CA. Sigue siendo denegacion mientras dura.",
+    "no_demuestra": "No hay TPM ni flash reales; 'atomico' es una regla escrita, no ejercitada."
+   },
+   {
+    "id": "P-08",
+    "objetivo": "Limite de HOLDOVER",
+    "estado_inicial": "SYNCED",
+    "mensaje_o_ataque": "24 h; +1 s; hasta 72 h; +1 s; nuevo quorum",
+    "resultado_esperado": "SYNCED|HOLDOVER|HOLDOVER|EXPIRED/restringido|SYNCED; restringido: False",
+    "resultado_obtenido": "SYNCED|HOLDOVER|HOLDOVER|EXPIRED/restringido|SYNCED; restringido: False",
+    "coincide": true,
+    "demuestra": "La logica de referencia da ese veredicto con TPM, flash y reloj simulados.",
+    "no_demuestra": "No hay TPM ni flash reales; 'atomico' es una regla escrita, no ejercitada."
+   },
+   {
+    "id": "P-09",
+    "objetivo": "Ventana de arranque sin hora autenticada",
+    "estado_inicial": "UNSYNCED recien arrancado",
+    "mensaje_o_ataque": "pasan 600 s; un segundo mas",
+    "resultado_esperado": "restringido a los 600 s: False; a los 601 s: True",
+    "resultado_obtenido": "restringido a los 600 s: False; a los 601 s: True",
+    "coincide": true,
+    "demuestra": "Sesion restringida = solo mensajes de hora, listas y certificados; ni datos ni rutas. Evita el bloqueo circular: se puede hablar para sincronizarse.",
+    "no_demuestra": "No hay TPM ni flash reales; 'atomico' es una regla escrita, no ejercitada."
+   }
+  ]
+ },
+ "S_estados_srl": {
+  "estados": {
+   "FRESH": "hora <= Next_Update: aceptar",
+   "GRACE": "hasta Next_Update + 24 h: aceptar, registrar aviso y pedir lista nueva",
+   "EXPIRED": "despues: C24; no hay handshakes nuevos y las sesiones activas se cierran en la siguiente revalidacion"
+  },
+  "pruebas": [
+   {
+    "id": "S1-01",
+    "objetivo": "Transiciones FRESH, GRACE, EXPIRED",
+    "estado_inicial": "lista con Next_Update = t0 + 100",
+    "mensaje_o_ataque": "t0+100; +1 s; fin de la gracia; +1 s",
+    "resultado_esperado": "FRESH:OK|GRACE:OK|GRACE:OK|EXPIRED:C24 sin lista de revocacion vigente del emisor (EXPIRED); avisos: 2",
+    "resultado_obtenido": "FRESH:OK|GRACE:OK|GRACE:OK|EXPIRED:C24 sin lista de revocacion vigente del emisor (EXPIRED); avisos: 2",
+    "coincide": true,
+    "demuestra": "La logica de referencia da ese veredicto con TPM, flash y reloj simulados.",
+    "no_demuestra": "No hay temporizador real: el paso del tiempo lo dicta el guion."
+   },
+   {
+    "id": "S1-02",
+    "objetivo": "Reproducir: la sesion sobrevive a la caducidad de la lista",
+    "estado_inicial": "codigo R6; sesion establecida",
+    "mensaje_o_ataque": "pasa Next_Update mas la gracia; nadie entrega una lista nueva",
+    "resultado_esperado": "nada cierra la sesion: True",
+    "resultado_obtenido": "nada cierra la sesion: True",
+    "coincide": true,
+    "demuestra": "PROBLEMA REPRODUCIDO: en R6 solo se revalidaba al llegar una lista nueva; no existia revalidacion periodica.",
+    "no_demuestra": "No hay temporizador real: el paso del tiempo lo dicta el guion."
+   },
+   {
+    "id": "S1-03",
+    "objetivo": "Revalidacion periodica",
+    "estado_inicial": "sesion establecida; lista de B con Next_Update = t0 + 100",
+    "mensaje_o_ataque": "revalidacion a t0+300 (GRACE); a t0 + 100 + 24 h + 200",
+    "resultado_esperado": "OK|sesion mantenida|sesion cerrada: C24 sin lista de revocacion vigente del emisor (EXPIRED)",
+    "resultado_obtenido": "OK|sesion mantenida|sesion cerrada: C24 sin lista de revocacion vigente del emisor (EXPIRED)",
+    "coincide": true,
+    "demuestra": "La logica de referencia da ese veredicto con TPM, flash y reloj simulados.",
+    "no_demuestra": "No hay temporizador real: el paso del tiempo lo dicta el guion."
+   },
+   {
+    "id": "S1-04",
+    "objetivo": "Vida maxima de la sesion",
+    "estado_inicial": "sesion establecida, listas vigentes",
+    "mensaje_o_ataque": "24 h exactas; 300 s mas",
+    "resultado_esperado": "sesion mantenida|sesion cerrada: vida maxima de sesion",
+    "resultado_obtenido": "sesion mantenida|sesion cerrada: vida maxima de sesion",
+    "coincide": true,
+    "demuestra": "La logica de referencia da ese veredicto con TPM, flash y reloj simulados.",
+    "no_demuestra": "No hay temporizador real: el paso del tiempo lo dicta el guion."
+   },
+   {
+    "id": "S1-05",
+    "objetivo": "Riesgo durante la gracia",
+    "estado_inicial": "la CA ya revoco a A en una lista nueva que B no ha recibido; B esta en GRACE",
+    "mensaje_o_ataque": "A inicia un handshake",
+    "resultado_esperado": "OK; avisos de B: 1",
+    "resultado_obtenido": "OK; avisos de B: 1",
+    "coincide": true,
+    "demuestra": "RIESGO ABIERTO Y DECLARADO: durante GRACE se acepta a un revocado reciente si la lista nueva no ha llegado.",
+    "no_demuestra": "No hay temporizador real: el paso del tiempo lo dicta el guion."
+   }
+  ]
+ },
+ "N_lista_canonica_y_L00": {
+  "regla": "Allowed_Neighbors: Switch_ID de 32 bytes en orden estrictamente creciente, sin repetir, 24 como maximo",
+  "pruebas": [
+   {
+    "id": "N1-01",
+    "objetivo": "Reproducir: lista no canonica aceptada",
+    "estado_inicial": "analizador de la ronda 5",
+    "mensaje_o_ataque": "lista desordenada; lista con un identificador repetido",
+    "resultado_esperado": "aceptadas: 2 de 2",
+    "resultado_obtenido": "aceptadas: 2 de 2",
+    "coincide": true,
+    "demuestra": "PROBLEMA REPRODUCIDO.",
+    "no_demuestra": "L00 filtra por un Switch_ID que el emisor declara sin autenticar: no frena a quien suplanta el identificador de un vecino."
+   },
+   {
+    "id": "N1-02",
+    "objetivo": "Lista canonica obligatoria",
+    "estado_inicial": "analizador R6.1",
+    "mensaje_o_ataque": "desordenada; repetida; 25 vecinos; 24 vecinos",
+    "resultado_esperado": "C14 Allowed_Neighbors no canonica|C14 Allowed_Neighbors no canonica|C14 Allowed_Neighbors mal formada|aceptada",
+    "resultado_obtenido": "C14 Allowed_Neighbors no canonica|C14 Allowed_Neighbors no canonica|C14 Allowed_Neighbors mal formada|aceptada",
+    "coincide": true,
+    "demuestra": "El analizador de referencia da ese codigo; los mismos certificados se pasan a Go en el grupo G.",
+    "no_demuestra": "L00 filtra por un Switch_ID que el emisor declara sin autenticar: no frena a quien suplanta el identificador de un vecino."
+   },
+   {
+    "id": "N1-03",
+    "objetivo": "L00: el desconocido no cuesta nada",
+    "estado_inicial": "M, con certificado valido, no es vecino de B",
+    "mensaje_o_ataque": "M envia K-HELLO a B",
+    "resultado_esperado": "B rechaza: L00 Switch_ID fuera de mi lista de vecinos; operaciones X25519 de B: 0",
+    "resultado_obtenido": "B rechaza: L00 Switch_ID fuera de mi lista de vecinos; operaciones X25519 de B: 0",
+    "coincide": true,
+    "demuestra": "Antes de L00, B hacia un X25519 y validaba una cadena de certificados para rechazar a M (R6: 'B rechaza: L07 vecino no autorizado').",
+    "no_demuestra": "L00 filtra por un Switch_ID que el emisor declara sin autenticar: no frena a quien suplanta el identificador de un vecino."
+   },
+   {
+    "id": "N1-04",
+    "objetivo": "Suplantar el identificador de un vecino",
+    "estado_inicial": "M declara en su K-HELLO el Switch_ID de A",
+    "mensaje_o_ataque": "handshake",
+    "resultado_esperado": "B rechaza: L03 Switch_ID; operaciones X25519 de B: 1",
+    "resultado_obtenido": "B rechaza: L03 Switch_ID; operaciones X25519 de B: 1",
+    "coincide": true,
+    "demuestra": "RIESGO ABIERTO: quien declara el identificador de un vecino pasa L00 y obliga a un X25519 y a validar su cadena antes de caer.",
+    "no_demuestra": "L00 filtra por un Switch_ID que el emisor declara sin autenticar: no frena a quien suplanta el identificador de un vecino."
+   }
+  ]
+ },
+ "R_ruta_v4_y_cache": {
+  "formato_bloque_v4": "Signer(32) || Next(32) || Link_Session_ID(16) || Block_Rev(2) || Out_Cost(2) || In_Cost(2) || Cumulative(2) || Cert_Hash(32) || Firma(64) = 184 bytes",
+  "sig_input": "'KKUET-ROUTE-v4' || 0x00 0x00 || Target(32) || Epoca(8) || Secuencia(2) || indice(1) || Prev_Block_Hash(32) || bloque[0..119]  = 211 bytes",
+  "prev_block_hash": "SHA-256('KKUET-RBH-v4' || 0x00x4 || SigInput anterior || firma anterior)",
+  "mensajes": {
+   "0x60": "CERT_REQ: Subject_ID (32) || Cert_Hash (32)",
+   "0x61": "CERT_BUNDLE: N (1) || N x [longitud (2) || certificado] || K (1) || K x [Issuer_Key_ID (32) || SRL_Number (8)]; N = 0 si no se tiene",
+   "0x62": "CERT_STATUS: Cert_Hash (32) || codigo (1)"
+  },
+  "vector": {
+   "anuncio_A_B_C": "c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922000000290000000001020200c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3312dd7a2dc159601fb6fba8b5b57b3e20000000000c800005e8a7d6dacc3f611eac42091dbe3c8c9c4899ce63370e9a957103913486e77ea045b5f18a46fd04b68b2d2c052d4db813730ededf2b64d73bffece3bdaaac6a5a9ae4b57da4fd4811f2b08ce669b10ed7a502122813d060a8318742a40fb2e0ec8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf307ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2312dd7a2dc159601fb6fba8b5b57b3e2000000c8019000c8ad1df3015efae722a38dc5ba53441e4f040e8f5b14eb3cd028e914150cb0bc09bdcfb623c48ac863705c7391c40f9a07d3a5bc2f28963e5c2af51a8cb2bb5479be2cf13ea4767810afa511dcd60491d4aef89ec83ab8ba50bc4493c55110f305",
+   "len": 412
+  },
+  "pruebas": [
+   {
+    "id": "R4-01",
+    "objetivo": "Ruta de dos bloques con la cache completa",
+    "estado_inicial": "C tiene los certificados de A y B",
+    "mensaje_o_ataque": "anuncio A-B-C",
+    "resultado_esperado": "(0, 600, 0)",
+    "resultado_obtenido": "(0, 600, 0)",
+    "coincide": true,
+    "demuestra": "El verificador de referencia da ese codigo sobre anuncios v4 firmados reales.",
+    "no_demuestra": "Solo las reglas sin estado (R1-R12, R8, R22). Las reglas de frescura R13-R21 no estan portadas al formato v4."
+   },
+   {
+    "id": "R4-02",
+    "objetivo": "Falta un certificado",
+    "estado_inicial": "C solo tiene el de B",
+    "mensaje_o_ataque": "anuncio A-B-C",
+    "resultado_esperado": "codigo 30; falta el de A: True; metrica 65535",
+    "resultado_obtenido": "codigo 30; falta el de A: True; metrica 65535",
+    "coincide": true,
+    "demuestra": "La ruta queda pendiente y sin metrica utilizable: nunca se acepta a medias.",
+    "no_demuestra": "Solo las reglas sin estado (R1-R12, R8, R22). Las reglas de frescura R13-R21 no estan portadas al formato v4."
+   },
+   {
+    "id": "R4-03",
+    "objetivo": "Adyacencia no autorizada dentro del camino",
+    "estado_inicial": "E-A no estan autorizados entre si",
+    "mensaje_o_ataque": "anuncio E-A-B-C con todos los certificados",
+    "resultado_esperado": "22",
+    "resultado_obtenido": "22",
+    "coincide": true,
+    "demuestra": "El verificador de referencia da ese codigo sobre anuncios v4 firmados reales.",
+    "no_demuestra": "Solo las reglas sin estado (R1-R12, R8, R22). Las reglas de frescura R13-R21 no estan portadas al formato v4."
+   },
+   {
+    "id": "R4-04",
+    "objetivo": "El bloque fija que certificado vale",
+    "estado_inicial": "A tiene dos certificados validos con listas distintas; firma con el segundo",
+    "mensaje_o_ataque": "C tiene solo el primero en cache; despues tambien el segundo",
+    "resultado_esperado": "30|0",
+    "resultado_obtenido": "30|0",
+    "coincide": true,
+    "demuestra": "Cert_Hash va dentro de lo firmado: el verificador no puede elegir otro certificado del mismo firmante.",
+    "no_demuestra": "Solo las reglas sin estado (R1-R12, R8, R22). Las reglas de frescura R13-R21 no estan portadas al formato v4."
+   },
+   {
+    "id": "R4-05",
+    "objetivo": "Certificado en cache revocado despues",
+    "estado_inicial": "el certificado de B esta en cache; llega una lista que lo revoca",
+    "mensaje_o_ataque": "anuncio A-B-C",
+    "resultado_esperado": "8",
+    "resultado_obtenido": "8",
+    "coincide": true,
+    "demuestra": "La cache guarda bytes, no veredictos: vigencia y revocacion se reevaluan en cada uso.",
+    "no_demuestra": "Solo las reglas sin estado (R1-R12, R8, R22). Las reglas de frescura R13-R21 no estan portadas al formato v4."
+   },
+   {
+    "id": "R4-06",
+    "objetivo": "Cert_Hash alterado en transito",
+    "estado_inicial": "anuncio valido",
+    "mensaje_o_ataque": "un bit del Cert_Hash del bloque 0",
+    "resultado_esperado": "30",
+    "resultado_obtenido": "30",
+    "coincide": true,
+    "demuestra": "Un hash alterado apunta a un certificado inexistente; si existiera, la firma fallaria (R9).",
+    "no_demuestra": "Solo las reglas sin estado (R1-R12, R8, R22). Las reglas de frescura R13-R21 no estan portadas al formato v4."
+   }
+  ]
+ },
+ "I_sesion_tras_reinicio": {
+  "regla": "un K-HELLO de un vecino con sesion activa abre un handshake nuevo en paralelo; la sesion antigua solo se sustituye cuando el nuevo CONFIRM verifica",
+  "pruebas": [
+   {
+    "id": "I1-01",
+    "objetivo": "Handshake nuevo que falla no tira la sesion",
+    "estado_inicial": "sesion A-B activa",
+    "mensaje_o_ataque": "llega un handshake 'de A' con CONFIRM invalido",
+    "resultado_esperado": "B rechaza: L06 CONFIRM; la sesion antigua sigue y acepta tramas: True",
+    "resultado_obtenido": "B rechaza: L06 CONFIRM; la sesion antigua sigue y acepta tramas: True",
+    "coincide": true,
+    "demuestra": "Un atacante no puede cerrar una sesion ajena enviando un handshake a medias.",
+    "no_demuestra": "Misma implementacion en ambos lados."
+   },
+   {
+    "id": "I1-02",
+    "objetivo": "Reinicio de A y sesion nueva",
+    "estado_inicial": "A reinicia con Boot_Counter 42",
+    "mensaje_o_ataque": "handshake completo; despues llega una trama de la sesion antigua",
+    "resultado_esperado": "OK; LSID distinto: True; trama antigua en la sesion nueva: E_TAG",
+    "resultado_obtenido": "OK; LSID distinto: True; trama antigua en la sesion nueva: E_TAG",
+    "coincide": true,
+    "demuestra": "Dos instancias de la referencia Python; criptografia real.",
+    "no_demuestra": "Misma implementacion en ambos lados."
+   },
+   {
+    "id": "I1-03",
+    "objetivo": "Fase maxima en el emisor",
+    "estado_inicial": "fase de envio 254",
+    "mensaje_o_ataque": "se pide otro cambio de fase",
+    "resultado_esperado": "fase maxima: requiere handshake completo",
+    "resultado_obtenido": "fase maxima: requiere handshake completo",
+    "coincide": true,
+    "demuestra": "Dos instancias de la referencia Python; criptografia real.",
+    "no_demuestra": "Misma implementacion en ambos lados."
+   }
+  ]
+ },
+ "G_go": {
+  "binario": "presente",
+  "pruebas": [
+   {
+    "id": "G-01",
+    "objetivo": "Vectores recalculados por Go",
+    "estado_inicial": "handshake v2, las nueve claves, CONFIRM, tramas, hashes de certificado, checkpoint y recibo",
+    "mensaje_o_ataque": "ninguno",
+    "resultado_esperado": "campos iguales: 18 de 18; distintos: []",
+    "resultado_obtenido": "campos iguales: 18 de 18; distintos: []",
+    "coincide": true,
+    "demuestra": "Python (OpenSSL) y Go (biblioteca nativa y verificacion estricta propia) dan el mismo veredicto o completan el intercambio.",
+    "no_demuestra": "Mismo autor en ambas: NO es una implementacion independiente. Tuberias locales. Go no implementa la persistencia KKS3, los testigos ni las reglas de frescura."
+   },
+   {
+    "id": "G-02",
+    "objetivo": "Verificacion estricta de Ed25519 en Go",
+    "estado_inicial": "los 18 vectores de la ronda 2: 1 valido y 17 negativos",
+    "mensaje_o_ataque": "S no canonico, orden pequeno, orden mixto, codificaciones invalidas",
+    "resultado_esperado": "veredictos iguales: 18 de 18; distintos: []",
+    "resultado_obtenido": "veredictos iguales: 18 de 18; distintos: []",
+    "coincide": true,
+    "demuestra": "Go rechaza los mismos 17 y por la misma regla V1-V5 que la referencia Python.",
+    "no_demuestra": "Mismo autor en ambas: NO es una implementacion independiente. Tuberias locales. Go no implementa la persistencia KKS3, los testigos ni las reglas de frescura."
+   },
+   {
+    "id": "G-03",
+    "objetivo": "Paridad del validador de certificados",
+    "estado_inicial": "21 certificados: 2 validos y 19 defectuosos",
+    "mensaje_o_ataque": "claves malformadas, listas no canonicas, extensiones, fechas, revocacion, firma no canonica",
+    "resultado_esperado": "codigos iguales: 21 de 21; distintos: []",
+    "resultado_obtenido": "codigos iguales: 21 de 21; distintos: []",
+    "coincide": true,
+    "demuestra": "Python (OpenSSL) y Go (biblioteca nativa y verificacion estricta propia) dan el mismo veredicto o completan el intercambio.",
+    "no_demuestra": "Mismo autor en ambas: NO es una implementacion independiente. Tuberias locales. Go no implementa la persistencia KKS3, los testigos ni las reglas de frescura."
+   },
+   {
+    "id": "G-04",
+    "objetivo": "Paridad del modelo de reloj",
+    "estado_inicial": "quorum con un testigo atrasado; dos comprobaciones de vigencia; 72 h y 1 s sin quorum",
+    "mensaje_o_ataque": "ninguno",
+    "resultado_esperado": "iguales: True",
+    "resultado_obtenido": "iguales: True",
+    "coincide": true,
+    "demuestra": "Python (OpenSSL) y Go (biblioteca nativa y verificacion estricta propia) dan el mismo veredicto o completan el intercambio.",
+    "no_demuestra": "Mismo autor en ambas: NO es una implementacion independiente. Tuberias locales. Go no implementa la persistencia KKS3, los testigos ni las reglas de frescura. Python: ['SYNCED', '1831161600', '1831161300', 'C17 caducado (cota inferior)', '', 'EXPIRED', 'true']"
+   },
+   {
+    "id": "G-05",
+    "objetivo": "Paridad del verificador de rutas v4",
+    "estado_inicial": "6 anuncios de 2 y 3 bloques",
+    "mensaje_o_ataque": "valido; sin un certificado; adyacencia no autorizada; hash alterado; truncado; acumulado incoherente",
+    "resultado_esperado": "iguales: True; codigos: 0,30,22,30,1,7",
+    "resultado_obtenido": "iguales: True; codigos: 0,30,22,30,1,7",
+    "coincide": true,
+    "demuestra": "Python (OpenSSL) y Go (biblioteca nativa y verificacion estricta propia) dan el mismo veredicto o completan el intercambio.",
+    "no_demuestra": "Mismo autor en ambas: NO es una implementacion independiente. Tuberias locales. Go no implementa la persistencia KKS3, los testigos ni las reglas de frescura."
+   },
+   {
+    "id": "G-06",
+    "objetivo": "CERT_CHAIN con un byte sobrante",
+    "estado_inicial": "handshake en curso",
+    "mensaje_o_ataque": "Python anade un byte tras el ultimo certificado",
+    "resultado_esperado": "Go cerro; Go: L01 registro de certificados",
+    "resultado_obtenido": "Go cerro; Go: L01 registro de certificados",
+    "coincide": true,
+    "demuestra": "Corregido: el Go de la ronda 6 lo aceptaba.",
+    "no_demuestra": "Mismo autor en ambas: NO es una implementacion independiente. Tuberias locales. Go no implementa la persistencia KKS3, los testigos ni las reglas de frescura."
+   },
+   {
+    "id": "G-07",
+    "objetivo": "L00 en Go",
+    "estado_inicial": "M no es vecino de B",
+    "mensaje_o_ataque": "M envia K-HELLO",
+    "resultado_esperado": "Go cerro; Go: L00 Switch_ID fuera de mi lista de vecinos; X25519 en Go: 0",
+    "resultado_obtenido": "Go cerro; Go: L00 Switch_ID fuera de mi lista de vecinos; X25519 en Go: 0",
+    "coincide": true,
+    "demuestra": "Python (OpenSSL) y Go (biblioteca nativa y verificacion estricta propia) dan el mismo veredicto o completan el intercambio.",
+    "no_demuestra": "Mismo autor en ambas: NO es una implementacion independiente. Tuberias locales. Go no implementa la persistencia KKS3, los testigos ni las reglas de frescura."
+   },
+   {
+    "id": "G-08",
+    "objetivo": "Ruta de dos bloques con peticion de certificado y de lista",
+    "estado_inicial": "Go actua como C; no tiene el certificado de A; su lista de la intermedia es la 1 y el lote referencia la 9",
+    "mensaje_o_ataque": "Python (B) envia el anuncio A-B-C",
+    "resultado_esperado": "OK|codigo 0, metrica 600|CERT_REQ A, CERT_STATUS 0, SRL_REQ, SRL_ADVERT 9",
+    "resultado_obtenido": "OK|codigo 0, metrica 600|CERT_REQ A, CERT_STATUS 0, SRL_REQ, SRL_ADVERT 9",
+    "coincide": true,
+    "demuestra": "Python (OpenSSL) y Go (biblioteca nativa y verificacion estricta propia) dan el mismo veredicto o completan el intercambio.",
+    "no_demuestra": "Mismo autor en ambas: NO es una implementacion independiente. Tuberias locales. Go no implementa la persistencia KKS3, los testigos ni las reglas de frescura."
+   },
+   {
+    "id": "G-09",
+    "objetivo": "Ruta de tres bloques con una adyacencia no autorizada",
+    "estado_inicial": "misma sesion; Go pide el certificado de E",
+    "mensaje_o_ataque": "anuncio E-A-B-C",
+    "resultado_esperado": "codigo 22, metrica 65535|CERT_REQ E, CERT_STATUS 0",
+    "resultado_obtenido": "codigo 22, metrica 65535|CERT_REQ E, CERT_STATUS 0",
+    "coincide": true,
+    "demuestra": "Python (OpenSSL) y Go (biblioteca nativa y verificacion estricta propia) dan el mismo veredicto o completan el intercambio.",
+    "no_demuestra": "Mismo autor en ambas: NO es una implementacion independiente. Tuberias locales. Go no implementa la persistencia KKS3, los testigos ni las reglas de frescura."
+   },
+   {
+    "id": "G-10",
+    "objetivo": "El vecino no entrega el certificado",
+    "estado_inicial": "misma sesion; Go no tiene el certificado de D",
+    "mensaje_o_ataque": "Python responde con un lote vacio",
+    "resultado_esperado": "codigo 30, metrica 65535|CERT_REQ D",
+    "resultado_obtenido": "codigo 30, metrica 65535|CERT_REQ D",
+    "coincide": true,
+    "demuestra": "Sin certificado la ruta se rechaza; no hay aceptacion parcial.",
+    "no_demuestra": "Mismo autor en ambas: NO es una implementacion independiente. Tuberias locales. Go no implementa la persistencia KKS3, los testigos ni las reglas de frescura."
+   },
+   {
+    "id": "G-11",
+    "objetivo": "Firmante revocado con su certificado ya en cache",
+    "estado_inicial": "misma sesion; llega la lista 10, que revoca a A",
+    "mensaje_o_ataque": "el mismo anuncio A-B-C de antes",
+    "resultado_esperado": "codigo 8, metrica 65535",
+    "resultado_obtenido": "codigo 8, metrica 65535",
+    "coincide": true,
+    "demuestra": "Python (OpenSSL) y Go (biblioteca nativa y verificacion estricta propia) dan el mismo veredicto o completan el intercambio.",
+    "no_demuestra": "Mismo autor en ambas: NO es una implementacion independiente. Tuberias locales. Go no implementa la persistencia KKS3, los testigos ni las reglas de frescura."
+   },
+   {
+    "id": "G-12",
+    "objetivo": "Ventana anti-replay acotada en Go",
+    "estado_inicial": "5000 tramas aceptadas",
+    "mensaje_o_ataque": "se repiten la 100 y la 4990",
+    "resultado_esperado": "E_REPLAY_OLD=1, E_REPLAY_DUP=1; sigue respondiendo: OK; bits de ventana: 2048",
+    "resultado_obtenido": "E_REPLAY_OLD=1, E_REPLAY_DUP=1; sigue respondiendo: OK; bits de ventana: 2048",
+    "coincide": true,
+    "demuestra": "Corregido: el Go de la ronda 6 guardaba cada contador en un mapa sin limite.",
+    "no_demuestra": "Mismo autor en ambas: NO es una implementacion independiente. Tuberias locales. Go no implementa la persistencia KKS3, los testigos ni las reglas de frescura."
+   },
+   {
+    "id": "G-13",
+    "objetivo": "Ciclo completo de fases",
+    "estado_inicial": "fase 0",
+    "mensaje_o_ataque": "254 cambios de fase con eco; se pide el 255; se fuerza una trama con fase 255",
+    "resultado_esperado": "ecos correctos: 254; Python: fase maxima: requiere handshake completo; Go: E_PHASE=1, fase 254; sigue: OK",
+    "resultado_obtenido": "ecos correctos: 254; Python: fase maxima: requiere handshake completo; Go: E_PHASE=1, fase 254; sigue: OK",
+    "coincide": true,
+    "demuestra": "Python (OpenSSL) y Go (biblioteca nativa y verificacion estricta propia) dan el mismo veredicto o completan el intercambio.",
+    "no_demuestra": "Mismo autor en ambas: NO es una implementacion independiente. Tuberias locales. Go no implementa la persistencia KKS3, los testigos ni las reglas de frescura."
+   },
+   {
+    "id": "G-14",
+    "objetivo": "Revalidacion periodica en Go",
+    "estado_inicial": "lista de Go con Next_Update = t0 + 100",
+    "mensaje_o_ataque": "reloj a t0+300 (GRACE); despues mas alla de la gracia",
+    "resultado_esperado": "en GRACE responde: OK; avisos > 0: True; despues: sesion cerrada: C24 sin lista de revocacion vigente del emisor (EXPIRED)",
+    "resultado_obtenido": "en GRACE responde: OK; avisos > 0: True; despues: sesion cerrada: C24 sin lista de revocacion vigente del emisor (EXPIRED)",
+    "coincide": true,
+    "demuestra": "Python (OpenSSL) y Go (biblioteca nativa y verificacion estricta propia) dan el mismo veredicto o completan el intercambio.",
+    "no_demuestra": "Mismo autor en ambas: NO es una implementacion independiente. Tuberias locales. Go no implementa la persistencia KKS3, los testigos ni las reglas de frescura."
+   },
+   {
+    "id": "G-15",
+    "objetivo": "Vida maxima de sesion en Go",
+    "estado_inicial": "sesion establecida",
+    "mensaje_o_ataque": "pasan 24 h y 1 s",
+    "resultado_esperado": "sesion cerrada: vida maxima de sesion",
+    "resultado_obtenido": "sesion cerrada: vida maxima de sesion",
+    "coincide": true,
+    "demuestra": "Python (OpenSSL) y Go (biblioteca nativa y verificacion estricta propia) dan el mismo veredicto o completan el intercambio.",
+    "no_demuestra": "Mismo autor en ambas: NO es una implementacion independiente. Tuberias locales. Go no implementa la persistencia KKS3, los testigos ni las reglas de frescura."
+   },
+   {
+    "id": "G-16",
+    "objetivo": "Sesion restringida en Go",
+    "estado_inicial": "Go sin hora autenticada",
+    "mensaje_o_ataque": "pasan 601 s; se envian datos y una peticion de hora",
+    "resultado_esperado": "datos sin respuesta (M03=1); hora respondida: True",
+    "resultado_obtenido": "datos sin respuesta (M03=1); hora respondida: True",
+    "coincide": true,
+    "demuestra": "Python (OpenSSL) y Go (biblioteca nativa y verificacion estricta propia) dan el mismo veredicto o completan el intercambio.",
+    "no_demuestra": "Mismo autor en ambas: NO es una implementacion independiente. Tuberias locales. Go no implementa la persistencia KKS3, los testigos ni las reglas de frescura."
+   },
+   {
+    "id": "G-17",
+    "objetivo": "Regresion: handshake y eco de la ronda 6",
+    "estado_inicial": "ambos roles",
+    "mensaje_o_ataque": "trama de datos",
+    "resultado_esperado": "OK; echo:ping; mismo LSID: True",
+    "resultado_obtenido": "OK; echo:ping; mismo LSID: True",
+    "coincide": true,
+    "demuestra": "Python (OpenSSL) y Go (biblioteca nativa y verificacion estricta propia) dan el mismo veredicto o completan el intercambio.",
+    "no_demuestra": "Mismo autor en ambas: NO es una implementacion independiente. Tuberias locales. Go no implementa la persistencia KKS3, los testigos ni las reglas de frescura."
+   }
+  ],
+  "vector_r61": {
+   "entrada": {
+    "hello_i": "01040001c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e92200000000000000290bbe323552ea8009de531dc0c53da4e358bdaf2efbb9a7c2ff414852d8545e6709cd57dfde1c06698def313379e302085e8a7d6dacc3f611eac42091dbe3c8c9c4899ce63370e9a957103913486e77ea00000000",
+    "hello_r": "02040004c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf300000000000000114570f065ceddae06a5721d997d25f7509bd0573a1172ad938c33918d7a7e621a271bb0ffd788e84531a123831c113946ad1df3015efae722a38dc5ba53441e4f040e8f5b14eb3cd028e914150cb0bc0900000000",
+    "eph_i_priv": "59487827e2e9beac5961fe63e8e1ffb1e4f31882b454813f453f304715b69080",
+    "eph_r_pub": "9bd0573a1172ad938c33918d7a7e621a271bb0ffd788e84531a123831c113946",
+    "pt0": "KKUET R6.1 frame 0",
+    "pt1": "KKUET R6.1 frame, phase 1",
+    "now": 1800000000,
+    "roots": [
+     "e03c6f6bd15e4e2317d6124fe2f4efdbe0a8bb903cd6014041e2ef9bf06141a4"
+    ],
+    "chain": [
+     "4b4b4331010200000000000000000002e03c6f6bd15e4e2317d6124fe2f4efdbe0a8bb903cd6014041e2ef9bf06141a46b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c286554ac7959b2df1a97768b8c146a76d1fc528c34a14e648784a4ebc27ecef0000000000000000000000000000000000000000000000000000000000000000000000006b36ec8000000000767e21800005020100010011275a976b997fabffed50603d68a5ef3403abe4b03b5b77e0b3818df8ec06c3bd27f0c1f81c258968fa39db116df5bf9af673f13ccd771077824f90ca078c06",
+     "4b4b4331010100000000000000000001e03c6f6bd15e4e2317d6124fe2f4efdbe0a8bb903cd6014041e2ef9bf06141a4e03c6f6bd15e4e2317d6124fe2f4efdbe0a8bb903cd6014041e2ef9bf06141a4466627d52773c9d5cda6c8fd28ea31ec7b94e68aa8d42e2ad31a75dc8d24ed070000000000000000000000000000000000000000000000000000000000000000000000006b36ec80000000007fe4230000050201000101bdfe8177917670bc298bc39f4b0e09f151b575331628f24112cbbbd7c4da2f3dcdb45c6e9c013b2c4be39eb8b34cf44732e8b2135953acad655d4136d0fd160c"
+    ],
+    "srls": [
+     "4b4b523101000000e03c6f6bd15e4e2317d6124fe2f4efdbe0a8bb903cd6014041e2ef9bf06141a40000000000000001000000006b49ce18000000006d3fad000000000020a6eeed1647e011c0483739b78eea7e42af611061b577a6806fe550119f022e091a60a56f67d7b79bbb2706893b9e3408f014d6cee8225070fe00d81984ab0d",
+     "4b4b5231010000006b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c40000000000000001000000006b49ce18000000006d3fad0000000000d884d0eb680f9b95129a69dec5538661d505c4f16f71a6d1b63416f9bc60d13d5ef5eb87a9448b8db0ae73e7f5277e2f5142e402bce6e6a02c39aa302051b808",
+     "4b4b5231010000006b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c40000000000000005000000006b49d19c000000006d3fad00000000010000000000000833e0c5fb04dc4fbed8a19eacb49546919b1f37e996f0f802fc4fa889bbf7288b44358a4c2c1067e90f2cc09dccbac4633c3b8f261a7ee2ad7d5b4b520144d28006",
+     "4b4b5231010000006b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c40000000000000004000000006b49d200000000006d3fad00000000000b535e85cc855c74d4b653c602d403656ac3f0e6c9c25e8cdca187b58032039415b8f0764f4a9d76d9b0d2f841576995021e06889fec87a40d9ba552f5eeba01"
+    ],
+    "certs": [
+     "4b4b43310103000000000000000007d16b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922bc7cbcb5636375fa1d82434d466724d92377f53b980695dd49d26d0ce12205a57d54ecebbce431e705442ce490b7e38ddb3e824d731f0688d0a354ef7ab2106f000000006b36ec80000000006d182000002401000020c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3f4bb64dd0dba36f7aef7e44651a2749e13cbe06839e0fc6ded644ecff0b2319a7637089384690d26faab51566f657b08a76b93ee2fb020c3008f5293a9b34c00",
+     "4b4b43310103000000000000000007d16b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922bc7cbcb5636375fa1d82434d466724d92377f53b980695dd49d26d0ce12205a57d54ecebbce431e705442ce490b7e38ddb3e824d731f0688d0a354ef7ab2106f000000006b36ed80000000006d182000002401000020c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3f4bb64dd0dba36f7aef7e44651a2749e13cbe06839e0fc6ded644ecff0b2319a7637089384690d26faab51566f657b08a76b93ee2fb020c3008f5293a9b34c00",
+     "4b4b43310103000000000000000009c56b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c417cd8acc6c4e438664ef675e23dd274fed89954bc8e1e5ad0003f9933221260301000000000000000000000000000000000000000000000000000000000000007d54ecebbce431e705442ce490b7e38ddb3e824d731f0688d0a354ef7ab2106f000000006b36ec80000000006d182000002401000020c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3e81db441a27d613a76b71866f5a54eb8d285124bfc5729478b9e131f12f9fb63bbb7fe72c25e5ec5539b77471c4ecdc19bc52c1de3418814dad997a60cd23a04",
+     "4b4b43310103000000000000000009c66b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4ccd76a086e01a00c16b595af00e787c3562197baf277d9248e90c41ae0bce989eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f7d54ecebbce431e705442ce490b7e38ddb3e824d731f0688d0a354ef7ab2106f000000006b36ec80000000006d182000002401000020c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3edf24e85b3ae0209654e66d658cb206e1213313505721922d675b5024d00cd311a35a357b7fe9800788dd17a4e50dd4fd645020db9bbb8a49c0375af7628990e",
+     "4b4b43310103000000000000000009c76b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4912be7a8a87a171b9762fa7e85854970ca34016cfdf1eeb417bdb80c430e7f848669c03856d78f4e3d344bd76a1e39ff4dcafec2f344863c11cf724972412dcc7d54ecebbce431e705442ce490b7e38ddb3e824d731f0688d0a354ef7ab2106f000000006b36ec80000000006d182000002401000020c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf39fe43a85302a0e55a9fb0921d01d33cc90604beabe9c0d9bfa5cb2d2f7c3d0127c33647b792a17f072b773546a38a52dcc0345735b52e01c4f89ab4c69456c07",
+     "4b4b43310103000000000000000009c86b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c443a6da885267034f5475ba545e1e3dda6b6bc7a1ced453bd785c6e3c28081d4bc7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a7d54ecebbce431e705442ce490b7e38ddb3e824d731f0688d0a354ef7ab2106f000000006b36ec80000000006d182000002401000020c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3d44752a9ea341225ebb46863c52a949de6af2337979888d60ef9ba87be7ad4846c1c4b4c62f6e6a9cf6cee7182ea7ddc2c36bf44db1dd346be3441d5eee6f105",
+     "4b4b43310103000000000000000008fd6b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922bc7cbcb5636375fa1d82434d466724d92377f53b980695dd49d26d0ce12205a57d54ecebbce431e705442ce490b7e38ddb3e824d731f0688d0a354ef7ab2106f000000006b36ec80000000006d182000004401000040c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf307ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2a67dcefc270f17f5f6096cfb2a1c3178f548aefd9bd4ad46beae3ffa02ec004cf6363e6a4e988b859eba4b9a60783fab88e398c8fd6392c253cf630ee2acd60c",
+     "4b4b43310103000000000000000008fe6b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922bc7cbcb5636375fa1d82434d466724d92377f53b980695dd49d26d0ce12205a57d54ecebbce431e705442ce490b7e38ddb3e824d731f0688d0a354ef7ab2106f000000006b36ec80000000006d182000004401000040c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3ab60e612d29e4318c1644f8204f8c53b740e5815ce06a64c0a25bee0c51dae936207a3dc86702264545f7c4de17ea9de120b8316519c30db4f933f858e76710f",
+     "4b4b43310103000000000000000008ff6b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922bc7cbcb5636375fa1d82434d466724d92377f53b980695dd49d26d0ce12205a57d54ecebbce431e705442ce490b7e38ddb3e824d731f0688d0a354ef7ab2106f000000006b36ec80000000006d18200003240100032001ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b084fed08b978af4d7d196a7446a86b58009e636b611db16211b65a9aadff29c52b4c342f5433ebe591a1da77e013d1b72475562d48578dca8b84bac6651c3cb92f0fd1e89b8de1d57292742ec380ea47066e307ad645f5bc3adad8a06ff58608452ba1ddef80246c48be7690193c76c1d61185906be9401014fe14f1be64b74f4a64a107f0cb32536e5bce6c98c393db21cca7f4ea187ba8c4dca8b51d4ea80a4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a4d7b3ef7300acf70c892d8327db8272f54434adbc61a4e130a563cb59a0d0f4767586e98fad27da0b9968bc039a1ef34c939b9b8e523a8bef89d478608c5ecf66e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d7cb7c4547cf2653590d7a9ace60cc623d25148adfbc88a89aeb0ef88da7839ba83891d7fe85c33e52c8b4e5814c92fb6a3b9467299200538a6babaa8b452d8798f11b05da785e43e713d03774c6bd3405d99cd3024af334ffd68db663aa370349d1e0e2d9459d06523ad13e28a4093c2316baafe7aec5b25f30eba2e113599c4ab897fbdedfa502b2d839b6a56100887dccdc507555c282e59589e06300a62e2beead77994cf573341ec17b58bbf7eb34d2711c993c1d976b128b3188dc1829ac555eab45d08845ae9f10d452a99bfcb06f74a50b988fe7e48dd323789b88ee3ca358758f6d27e6cf45272937977a748fd88391db679ceda7dc7bf1f005ee879dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986dc0e9c3658a1a3ed1ec94274d8b19925c93e1abb7ddba294923ad9bde30f8cb8e52d9c508c502347344d8c07ad91cbd6068afc75ff6292f062a09ca381c89e71e77b9a9ae9e30b0dbdb6f510a264ef9de781501d7b6b92ae89eb059c5ab743dbe7cf46a078fed4fafd0b5e3aff144802b853f8ae459a4f0c14add3314b7cc3a6ef6cbd2161eaea7943ce8693b9824d23d1793ffb1c0fca05b600d3899b44c977f299791cddd3d6664f6670842812ef6053eb6501bd6282a476bbbf3ee91e750c6f324c834838235bf50bd89bae3fbeecb9ecea0568d7ff7556b669bbc3932301f3ed5b22214a4dcdcefd9bd02dd56960ab574d301a18b94d8b89fbf3ae0c1905",
+     "4b4b43310103000000000000000009006b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922bc7cbcb5636375fa1d82434d466724d92377f53b980695dd49d26d0ce12205a57d54ecebbce431e705442ce490b7e38ddb3e824d731f0688d0a354ef7ab2106f000000006b36ec80000000006d18200003040100030001ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b084fed08b978af4d7d196a7446a86b58009e636b611db16211b65a9aadff29c52b4c342f5433ebe591a1da77e013d1b72475562d48578dca8b84bac6651c3cb92f0fd1e89b8de1d57292742ec380ea47066e307ad645f5bc3adad8a06ff586084a64a107f0cb32536e5bce6c98c393db21cca7f4ea187ba8c4dca8b51d4ea80a4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a4d7b3ef7300acf70c892d8327db8272f54434adbc61a4e130a563cb59a0d0f4767586e98fad27da0b9968bc039a1ef34c939b9b8e523a8bef89d478608c5ecf66e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d7cb7c4547cf2653590d7a9ace60cc623d25148adfbc88a89aeb0ef88da7839ba83891d7fe85c33e52c8b4e5814c92fb6a3b9467299200538a6babaa8b452d8798f11b05da785e43e713d03774c6bd3405d99cd3024af334ffd68db663aa370349d1e0e2d9459d06523ad13e28a4093c2316baafe7aec5b25f30eba2e113599c4ab897fbdedfa502b2d839b6a56100887dccdc507555c282e59589e06300a62e2beead77994cf573341ec17b58bbf7eb34d2711c993c1d976b128b3188dc1829ac555eab45d08845ae9f10d452a99bfcb06f74a50b988fe7e48dd323789b88ee3ca358758f6d27e6cf45272937977a748fd88391db679ceda7dc7bf1f005ee879dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986dc0e9c3658a1a3ed1ec94274d8b19925c93e1abb7ddba294923ad9bde30f8cb8e52d9c508c502347344d8c07ad91cbd6068afc75ff6292f062a09ca381c89e71e77b9a9ae9e30b0dbdb6f510a264ef9de781501d7b6b92ae89eb059c5ab743dbe7cf46a078fed4fafd0b5e3aff144802b853f8ae459a4f0c14add3314b7cc3a6ef6cbd2161eaea7943ce8693b9824d23d1793ffb1c0fca05b600d3899b44c977f299791cddd3d6664f6670842812ef6053eb6501bd6282a476bbbf3ee91e750c56448ddecb37f33b6131e8afe5941436cd6f764a01590f9837f525ddaf083c2da68d0e75b9d248c3dbe97ed8175237ecbfc192a318cd5e129338fe7820e4160c",
+     "4b4b43310103000000000000000007d16b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922bc7cbcb5636375fa1d82434d466724d92377f53b980695dd49d26d0ce12205a57d54ecebbce431e705442ce490b7e38ddb3e824d731f0688d0a354ef7ab2106f000000006b36ec80000000006d182000002401000020c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3f4bb64dd0dba36f7aef7e44651a2749e13cbe06839e0fc6ded644ecff0b2319a7637089384690d26faab51566f657b08a76b93ee2fb020c3008f5293a9b34c0000",
+     "4b4b43310203000000000000000009c96b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922bc7cbcb5636375fa1d82434d466724d92377f53b980695dd49d26d0ce12205a57d54ecebbce431e705442ce490b7e38ddb3e824d731f0688d0a354ef7ab2106f000000006b36ec80000000006d182000002401000020c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf31bc345cba6c985d06f53587ca9912b1a0d78a176703759aa5a41aac20430df3582582bfc828a9543e23e314af6231f7c9f33c7fd4ef05d2c97abd42fad80e30a",
+     "4b4b43310103000000000000000009ca6b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922bc7cbcb5636375fa1d82434d466724d92377f53b980695dd49d26d0ce12205a57d54ecebbce431e705442ce490b7e38ddb3e824d731f0688d0a354ef7ab2106f000000006b36ec80000000006d1820000005700100017876db8154fc3ccf3c8c1a5237eadffb2badfc0dfd865500719e259a2817687efd9145c554762f4b5e4170c5892cb04dfc63f895a78b2b8db87b66917acdedfc0d",
+     "4b4b43310103000000000000000009cb6b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922bc7cbcb5636375fa1d82434d466724d92377f53b980695dd49d26d0ce12205a57d54ecebbce431e705442ce490b7e38ddb3e824d731f0688d0a354ef7ab2106f000000006b36ec80000000006d1820000029040000017801000020c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3f84bf17b9d0d3ca74019028a934fac0af2ed8dfd1b81f35936ceecd2f7e6c766a48144110b6252a7d170c8303c0f02306cac0799271897f2dcb5d4dc5c0f2e0d",
+     "4b4b43310103000000000000000009cc6b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922bc7cbcb5636375fa1d82434d466724d92377f53b980695dd49d26d0ce12205a50000000000000000000000000000000000000000000000000000000000000000000000006b36ec80000000006d1820000000dc9a0f73701da2e7d3e2c3db64eb6adb4fb57b80ec69c1ae826d1fc95925d7d12f7fd05ec28c4de9e6ad57f2737cca692a6a37a95f73f3ed6c288f95a495a209",
+     "4b4b43310103000000000000000009cd6b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3bc7cbcb5636375fa1d82434d466724d92377f53b980695dd49d26d0ce12205a57d54ecebbce431e705442ce490b7e38ddb3e824d731f0688d0a354ef7ab2106f000000006b36ec80000000006d182000002401000020c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3deaa03fa0b9339c95d57c6532a0e4fbffe0a25f1f7a72469bd21527a1eb67671f9282dd4c9430e199b12a1d51bc369e2fbf3a85ac5acc990ee629a1d028f6d06",
+     "4b4b43310103000000000000000009ced5a6d0797ab6d17e642d49e12337c5b150ee9b78fdf76df602e5d790e608fc14c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922bc7cbcb5636375fa1d82434d466724d92377f53b980695dd49d26d0ce12205a57d54ecebbce431e705442ce490b7e38ddb3e824d731f0688d0a354ef7ab2106f000000006b36ec80000000006d18200000004ae8c783e5dbc46fc0d9eded531941ea5bbd04bd3cf0c3bc8f55023100c8fc2bbf1cd7fc129c5b745e6082f281b3d22c46cf515c40db7f6346e474ec988c6705",
+     "4b4b43310103000000000000000009cf6b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922bc7cbcb5636375fa1d82434d466724d92377f53b980695dd49d26d0ce12205a57d54ecebbce431e705442ce490b7e38ddb3e824d731f0688d0a354ef7ab2106f000000006b36ec80000000006b49d1f60000473e916d36f9407f0b7d29356f23dfcfad46149ab6648072957ebf5413a7511e029c171f1dc219d3756fe20e0bbe383dea80098d029aa1189615f0269c092805",
+     "4b4b43310103000000000000000009d06b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922bc7cbcb5636375fa1d82434d466724d92377f53b980695dd49d26d0ce12205a57d54ecebbce431e705442ce490b7e38ddb3e824d731f0688d0a354ef7ab2106f000000006b49d20a000000006d1820000000cb2b6cf1a2181476e3562c339a78271fb1a1ded65f9bf24a13774dc15eda251aae949ee93e4841605d243587ae03e7257cccff6cefb8c4f6aa268c1a27a62700",
+     "4b4b43310103000000000000000008336b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf355154f42065ea5a1bea05463826be2684eb92df92c100027aabaae57ca5542071373225c8862cf5164abe5201a25bfd91e591b730a6fd49b4d616cb21fcddc03000000006b36ec80000000006d18200000440100004007ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e9227124b08aceaa3a469f1600de487e049544b8be5e4fa66d6a9cb3d574eed95115745b9377969fa76ac957279e237b211f36d91a77e56fcc1005d781dfea51c20c",
+     "4b4b43310103000000000000000007d16b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922bc7cbcb5636375fa1d82434d466724d92377f53b980695dd49d26d0ce12205a57d54ecebbce431e705442ce490b7e38ddb3e824d731f0688d0a354ef7ab2106f000000006b36ec80000000006d182000002401000020c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3f4bb64dd0dba36f7aef7e44651a2749e13cbe06839e0fc6ded644ecff0b2319a630bfeef9ecc1f7ed04849f94d5f5a1da76b93ee2fb020c3008f5293a9b34c10"
+    ],
+    "ed": [
+     {
+      "pk": "4e6008b01b74e49e38d8b11392bfaccc7b5bff86ca2048cbb0f783633a61e2dd",
+      "msg": "4b4b5545542045643235353139206e6567617469766520766563746f72",
+      "sig": "62856709f25c4a528e97ee53fc254ca16e48e6ec0f9e400cd78e6924679225e53f2d00e4083669efbbdec24ebc9d691356f9005d446585d79dcbbbc60f430201"
+     },
+     {
+      "pk": "4e6008b01b74e49e38d8b11392bfaccc7b5bff86ca2048cbb0f783633a61e2dd",
+      "msg": "4b4b5545542045643235353139206e6567617469766520766563746f7221",
+      "sig": "62856709f25c4a528e97ee53fc254ca16e48e6ec0f9e400cd78e6924679225e53f2d00e4083669efbbdec24ebc9d691356f9005d446585d79dcbbbc60f430201"
+     },
+     {
+      "pk": "4e6008b01b74e49e38d8b11392bfaccc7b5bff86ca2048cbb0f783633a61e2dd",
+      "msg": "4b4b5545542045643235353139206e6567617469766520766563746f72",
+      "sig": "62856709f25c4a528e97ee53fc254ca16e48e6ec0f9e400cd78e6924679225e52c01f64023997b47927bbaf19a97482856f9005d446585d79dcbbbc60f430211"
+     },
+     {
+      "pk": "4e6008b01b74e49e38d8b11392bfaccc7b5bff86ca2048cbb0f783633a61e2dd",
+      "msg": "4b4b5545542045643235353139206e6567617469766520766563746f72",
+      "sig": "62856709f25c4a528e97ee53fc254ca16e48e6ec0f9e400cd78e6924679225e5edd3f55c1a631258d69cf7a2def9de1400000000000000000000000000000010"
+     },
+     {
+      "pk": "0100000000000000000000000000000000000000000000000000000000000000",
+      "msg": "4b4b5545542045643235353139206e6567617469766520766563746f72",
+      "sig": "ce0835d5eef35d3d7194904428ab19ee30b76afce559883b3b3542994e42af45efcdab9078563412efcdab907856341200000000000000000000000000000000"
+     },
+     {
+      "pk": "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a",
+      "msg": "4b4b5545542045643235353139206e6567617469766520766563746f7205",
+      "sig": "ce0835d5eef35d3d7194904428ab19ee30b76afce559883b3b3542994e42af45efcdab9078563412efcdab907856341200000000000000000000000000000000"
+     },
+     {
+      "pk": "4e6008b01b74e49e38d8b11392bfaccc7b5bff86ca2048cbb0f783633a61e2dd",
+      "msg": "4b4b5545542045643235353139206e6567617469766520766563746f72",
+      "sig": "0100000000000000000000000000000000000000000000000000000000000000e43f6ee7e7682d5d340794160a0ce3ceb08c5b90562edeca38dc6caf7adb720e"
+     },
+     {
+      "pk": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+      "msg": "4b4b5545542045643235353139206e6567617469766520766563746f72",
+      "sig": "ce0835d5eef35d3d7194904428ab19ee30b76afce559883b3b3542994e42af45efcdab9078563412efcdab907856341200000000000000000000000000000000"
+     },
+     {
+      "pk": "4e6008b01b74e49e38d8b11392bfaccc7b5bff86ca2048cbb0f783633a61e2dd",
+      "msg": "4b4b5545542045643235353139206e6567617469766520766563746f72",
+      "sig": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f3c700f8c162c173009ff2bf722ecd567c43ff6351e33679085af71da395bdd09"
+     },
+     {
+      "pk": "0100000000000000000000000000000000000000000000000000000000000080",
+      "msg": "4b4b5545542045643235353139206e6567617469766520766563746f72",
+      "sig": "ce0835d5eef35d3d7194904428ab19ee30b76afce559883b3b3542994e42af45efcdab9078563412efcdab907856341200000000000000000000000000000000"
+     },
+     {
+      "pk": "0200000000000000000000000000000000000000000000000000000000000000",
+      "msg": "4b4b5545542045643235353139206e6567617469766520766563746f72",
+      "sig": "62856709f25c4a528e97ee53fc254ca16e48e6ec0f9e400cd78e6924679225e53f2d00e4083669efbbdec24ebc9d691356f9005d446585d79dcbbbc60f430201"
+     },
+     {
+      "pk": "4e6008b01b74e49e38d8b11392bfaccc7b5bff86ca2048cbb0f783633a61e2dd",
+      "msg": "4b4b5545542045643235353139206e6567617469766520766563746f72",
+      "sig": "02000000000000000000000000000000000000000000000000000000000000003f2d00e4083669efbbdec24ebc9d691356f9005d446585d79dcbbbc60f430201"
+     },
+     {
+      "pk": "4e6008b01b74e49e38d8b11392bfaccc7b5bff86ca2048cbb0f783633a61e2dd",
+      "msg": "4b4b5545542045643235353139206e6567617469766520766563746f72",
+      "sig": "62856709f25c4a528e97ee53fc254ca16e48e6ec0f9e400cd78e6924679225e53f2d00e4083669efbbdec24ebc9d691356f9005d446585d79dcbbbc60f4302"
+     },
+     {
+      "pk": "4e6008b01b74e49e38d8b11392bfaccc7b5bff86ca2048cbb0f783633a61e2dd",
+      "msg": "4b4b5545542045643235353139206e6567617469766520766563746f72",
+      "sig": "62856709f25c4a528e97ee53fc254ca16e48e6ec0f9e400cd78e6924679225e53f2d00e4083669efbbdec24ebc9d691356f9005d446585d79dcbbbc60f43020100"
+     },
+     {
+      "pk": "4e6008b01b74e49e38d8b11392bfaccc7b5bff86ca2048cbb0f783633a61e2",
+      "msg": "4b4b5545542045643235353139206e6567617469766520766563746f72",
+      "sig": "62856709f25c4a528e97ee53fc254ca16e48e6ec0f9e400cd78e6924679225e53f2d00e4083669efbbdec24ebc9d691356f9005d446585d79dcbbbc60f430201"
+     },
+     {
+      "pk": "8669c03856d78f4e3d344bd76a1e39ff4dcafec2f344863c11cf724972412dcc",
+      "msg": "4b4b5545542045643235353139206e6567617469766520766563746f7200",
+      "sig": "ce0835d5eef35d3d7194904428ab19ee30b76afce559883b3b3542994e42af454e46e5a2679b5cefd04cdeefad1f3bc268e0041166e97266b1878b5be89f5b05"
+     },
+     {
+      "pk": "8669c03856d78f4e3d344bd76a1e39ff4dcafec2f344863c11cf724972412dcc",
+      "msg": "4b4b5545542045643235353139206e6567617469766520766563746f720c",
+      "sig": "ce0835d5eef35d3d7194904428ab19ee30b76afce559883b3b3542994e42af45255c9038428ecf60af79d3764a285c88a65302bcbc0dbc5c238338cc118f3c00"
+     },
+     {
+      "pk": "4e6008b01b74e49e38d8b11392bfaccc7b5bff86ca2048cbb0f783633a61e2dd",
+      "msg": "4b4b5545542045643235353139206e6567617469766520766563746f72",
+      "sig": "11cafa6189fadaeb44521804c87f0e5cbc49236185e67e41742c3dbcfc553d9291d118ba20be1194f0c3184397977eaf60817d6535b8515743eb0c890b06de08"
+     }
+    ],
+    "ckpt": "4b4b5545542d434b50542d7632000000c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e9220000002900000001000000002e7f8e8c72e5a9178f4766338083a5b482c2d385cfacf26c41fd2086a8a420cec39b0a4361e928a29ae78504580040de36dc282ed63f5a8f930b173ced20ad22",
+    "receipt": "4b4b5545542d57524350542d76310000c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf30000002900000001000000002e7f8e8c72e5a9178f4766338083a5b482c2d385cfacf26c41fd2086a8a420cec39b0a4361e928a29ae78504580040de36dc282ed63f5a8f930b173ced20ad22bc5f28ea6c64630cbeb92066c57f06f001069322d1fbcbc9a83c4ac52b51d160f73f9be0320488040fe3256f096772f2abc9df4fa098174c261a095aa31cd86eddc7773b419c2a0e4f2a562cd36b8e8f03",
+    "witness_pk": "55154f42065ea5a1bea05463826be2684eb92df92c100027aabaae57ca554207",
+    "time": {
+     "vals": [
+      1800000000,
+      1831161600,
+      1831161602,
+      1831161605
+     ],
+     "f": 1,
+     "rtc": 1800000000,
+     "floor": 0,
+     "checks": [
+      [
+       1798761600,
+       1830297600
+      ],
+      [
+       1798761600,
+       1987977600
+      ]
+     ],
+     "advance": 259201
+    },
+    "routes": [
+     {
+      "wire": "c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922000000290000000001020200c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3312dd7a2dc159601fb6fba8b5b57b3e20000000000c800005e8a7d6dacc3f611eac42091dbe3c8c9c4899ce63370e9a957103913486e77ea045b5f18a46fd04b68b2d2c052d4db813730ededf2b64d73bffece3bdaaac6a5a9ae4b57da4fd4811f2b08ce669b10ed7a502122813d060a8318742a40fb2e0ec8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf307ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2312dd7a2dc159601fb6fba8b5b57b3e2000000c8019000c8ad1df3015efae722a38dc5ba53441e4f040e8f5b14eb3cd028e914150cb0bc09bdcfb623c48ac863705c7391c40f9a07d3a5bc2f28963e5c2af51a8cb2bb5479be2cf13ea4767810afa511dcd60491d4aef89ec83ab8ba50bc4493c55110f305",
+      "cache": [
+       "4b4b43310103000000000000000007d16b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922bc7cbcb5636375fa1d82434d466724d92377f53b980695dd49d26d0ce12205a57d54ecebbce431e705442ce490b7e38ddb3e824d731f0688d0a354ef7ab2106f000000006b36ec80000000006d182000002401000020c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3f4bb64dd0dba36f7aef7e44651a2749e13cbe06839e0fc6ded644ecff0b2319a7637089384690d26faab51566f657b08a76b93ee2fb020c3008f5293a9b34c00",
+       "4b4b43310103000000000000000007d26b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf355154f42065ea5a1bea05463826be2684eb92df92c100027aabaae57ca5542071373225c8862cf5164abe5201a25bfd91e591b730a6fd49b4d616cb21fcddc03000000006b36ec80000000006d18200000440100004007ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922346168fa065d492bf2848985fc1eaa4ddee381e9383194ee5923e2beaa42a4b5ca785b337567cb30873297c49b5de8194c553544c9fd3be98a5dea3b2126350d",
+       "4b4b43310103000000000000000007d36b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c407ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2d404bc44565aedbb899150e5b0b3b32b9441bf0cb7884c33130da8dbc27dd2cfe8b30b5edf2e488bc0eb461da6709d39639b1e31d82c01fc65281f4bbdf69a19000000006b36ec80000000006d182000006401000060428d1fdc58b9537eefcd510eaf75af86eb4e35cbcd221344c27fa3b2ef856550567b3aad8e9c6acbac1f999475a3f385ba8da60918b833239f8db124bb85d908c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf31437891a972b361f03446bcc276e1a0833205ff483739d98fdcf77c8573739fb7a8a5b88ff20cff9e3ddffc9652c07ec5e35c9fd6c2fae804b024c157f8fcf0f",
+       "4b4b43310103000000000000000007d46b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4428d1fdc58b9537eefcd510eaf75af86eb4e35cbcd221344c27fa3b2ef856550a118043359e7cb45ea8bb201e7c8b943f13456c0a4d1b11d4343a7828089fbbaf6f5050ec02809688f8850f7e9136b853dbb5941a00e60e5308d4efb7b096859000000006b36ec80000000006d18200000240100002007ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe26fa99e59d76d5e55c6134ce1dcf3fa2b8d2709e8f7eb14728c1838fb50702049a9a56bc568c2dc8ab86e735de53802f0d7ef22fd9d752ad994f9b61ff3f22d04",
+       "4b4b43310103000000000000000007d56b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4567b3aad8e9c6acbac1f999475a3f385ba8da60918b833239f8db124bb85d908ed5721c41369b6c6ef0cb8d688c5b8db90835d22bd4c7ea1888da6cb4232a1f5324e05c3f38c8bf4dc108899b87cffaaf5892efb3a0d53b2ed24637dbe39763a000000006b36ec80000000006d18200000240100002007ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2e32950e529924d91f44cb33b0cef1b5643fd4e0b93ac4bfce22924d97b93ba24514c40e77ce3bf89d168ffbc5150aefcd92c91cdfabc06c19a58e0b85bc2750a",
+       "4b4b43310103000000000000000007d66b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c407a252767c1f38979aafe077e53bae427ca249adbc21bf3db233104b8437da09ed3234b276d4ceda57d59bad14fbaf5a773c0f318c999de3a60d53c5a5b34c05f5088e699acbec3c54e37e4200fa959852424132d9220e452e8d2104d264b020000000006b36ec80000000006d182000000401000000e697eef54126a786d9982876cc275a37dce22daaa2be2d976e101424746d3b9e14c52557ab0c241c89dd06c0a724f10972d7fabdb7d254262c95b72f8fdc7502"
+      ],
+      "my_cert": "4b4b43310103000000000000000007d36b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c407ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2d404bc44565aedbb899150e5b0b3b32b9441bf0cb7884c33130da8dbc27dd2cfe8b30b5edf2e488bc0eb461da6709d39639b1e31d82c01fc65281f4bbdf69a19000000006b36ec80000000006d182000006401000060428d1fdc58b9537eefcd510eaf75af86eb4e35cbcd221344c27fa3b2ef856550567b3aad8e9c6acbac1f999475a3f385ba8da60918b833239f8db124bb85d908c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf31437891a972b361f03446bcc276e1a0833205ff483739d98fdcf77c8573739fb7a8a5b88ff20cff9e3ddffc9652c07ec5e35c9fd6c2fae804b024c157f8fcf0f",
+      "neigh": "c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3",
+      "lsid": "312dd7a2dc159601fb6fba8b5b57b3e2",
+      "cost": 250
+     },
+     {
+      "wire": "c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922000000290000000001020200c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3312dd7a2dc159601fb6fba8b5b57b3e20000000000c800005e8a7d6dacc3f611eac42091dbe3c8c9c4899ce63370e9a957103913486e77ea045b5f18a46fd04b68b2d2c052d4db813730ededf2b64d73bffece3bdaaac6a5a9ae4b57da4fd4811f2b08ce669b10ed7a502122813d060a8318742a40fb2e0ec8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf307ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2312dd7a2dc159601fb6fba8b5b57b3e2000000c8019000c8ad1df3015efae722a38dc5ba53441e4f040e8f5b14eb3cd028e914150cb0bc09bdcfb623c48ac863705c7391c40f9a07d3a5bc2f28963e5c2af51a8cb2bb5479be2cf13ea4767810afa511dcd60491d4aef89ec83ab8ba50bc4493c55110f305",
+      "cache": [
+       "4b4b43310103000000000000000007d26b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf355154f42065ea5a1bea05463826be2684eb92df92c100027aabaae57ca5542071373225c8862cf5164abe5201a25bfd91e591b730a6fd49b4d616cb21fcddc03000000006b36ec80000000006d18200000440100004007ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922346168fa065d492bf2848985fc1eaa4ddee381e9383194ee5923e2beaa42a4b5ca785b337567cb30873297c49b5de8194c553544c9fd3be98a5dea3b2126350d"
+      ],
+      "my_cert": "4b4b43310103000000000000000007d36b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c407ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2d404bc44565aedbb899150e5b0b3b32b9441bf0cb7884c33130da8dbc27dd2cfe8b30b5edf2e488bc0eb461da6709d39639b1e31d82c01fc65281f4bbdf69a19000000006b36ec80000000006d182000006401000060428d1fdc58b9537eefcd510eaf75af86eb4e35cbcd221344c27fa3b2ef856550567b3aad8e9c6acbac1f999475a3f385ba8da60918b833239f8db124bb85d908c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf31437891a972b361f03446bcc276e1a0833205ff483739d98fdcf77c8573739fb7a8a5b88ff20cff9e3ddffc9652c07ec5e35c9fd6c2fae804b024c157f8fcf0f",
+      "neigh": "c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3",
+      "lsid": "312dd7a2dc159601fb6fba8b5b57b3e2",
+      "cost": 250
+     },
+     {
+      "wire": "567b3aad8e9c6acbac1f999475a3f385ba8da60918b833239f8db124bb85d908000000290000000001020300567b3aad8e9c6acbac1f999475a3f385ba8da60918b833239f8db124bb85d908c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922312dd7a2dc159601fb6fba8b5b57b3e20000000000010000f2cb132349a4a11578646614e250209898e490de765ba20889dbdd4a6ed070f7a25dc8f768f11528f1697f06946bd297a3bb140e84f60ef5323b3ca22cfb99a2ab99aac232276da8523a2229a5b27815a7be8970893aef9898d4fb2546170802c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3312dd7a2dc159601fb6fba8b5b57b3e200000001000100015e8a7d6dacc3f611eac42091dbe3c8c9c4899ce63370e9a957103913486e77ea63d4b3b9330158cf0304118e391caf477c3ebcf0990e6dc955e04123c339290675076f33839f4af23b8c58e5d60ef55b52acedb33da0e1ab4e7f711f2616ee0dc8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf307ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2312dd7a2dc159601fb6fba8b5b57b3e20000000101900002ad1df3015efae722a38dc5ba53441e4f040e8f5b14eb3cd028e914150cb0bc09d4618781fbecb9526a2a3c5b722c4e31ab1d9f62de7a7ba0163bcc79db140ec40dd8aa3f871059beb1087412dc4e9d1fe6760cad178a3b882773d7f369c2af00",
+      "cache": [
+       "4b4b43310103000000000000000007d16b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922bc7cbcb5636375fa1d82434d466724d92377f53b980695dd49d26d0ce12205a57d54ecebbce431e705442ce490b7e38ddb3e824d731f0688d0a354ef7ab2106f000000006b36ec80000000006d182000002401000020c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3f4bb64dd0dba36f7aef7e44651a2749e13cbe06839e0fc6ded644ecff0b2319a7637089384690d26faab51566f657b08a76b93ee2fb020c3008f5293a9b34c00",
+       "4b4b43310103000000000000000007d26b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf355154f42065ea5a1bea05463826be2684eb92df92c100027aabaae57ca5542071373225c8862cf5164abe5201a25bfd91e591b730a6fd49b4d616cb21fcddc03000000006b36ec80000000006d18200000440100004007ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922346168fa065d492bf2848985fc1eaa4ddee381e9383194ee5923e2beaa42a4b5ca785b337567cb30873297c49b5de8194c553544c9fd3be98a5dea3b2126350d",
+       "4b4b43310103000000000000000007d36b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c407ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2d404bc44565aedbb899150e5b0b3b32b9441bf0cb7884c33130da8dbc27dd2cfe8b30b5edf2e488bc0eb461da6709d39639b1e31d82c01fc65281f4bbdf69a19000000006b36ec80000000006d182000006401000060428d1fdc58b9537eefcd510eaf75af86eb4e35cbcd221344c27fa3b2ef856550567b3aad8e9c6acbac1f999475a3f385ba8da60918b833239f8db124bb85d908c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf31437891a972b361f03446bcc276e1a0833205ff483739d98fdcf77c8573739fb7a8a5b88ff20cff9e3ddffc9652c07ec5e35c9fd6c2fae804b024c157f8fcf0f",
+       "4b4b43310103000000000000000007d46b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4428d1fdc58b9537eefcd510eaf75af86eb4e35cbcd221344c27fa3b2ef856550a118043359e7cb45ea8bb201e7c8b943f13456c0a4d1b11d4343a7828089fbbaf6f5050ec02809688f8850f7e9136b853dbb5941a00e60e5308d4efb7b096859000000006b36ec80000000006d18200000240100002007ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe26fa99e59d76d5e55c6134ce1dcf3fa2b8d2709e8f7eb14728c1838fb50702049a9a56bc568c2dc8ab86e735de53802f0d7ef22fd9d752ad994f9b61ff3f22d04",
+       "4b4b43310103000000000000000007d56b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4567b3aad8e9c6acbac1f999475a3f385ba8da60918b833239f8db124bb85d908ed5721c41369b6c6ef0cb8d688c5b8db90835d22bd4c7ea1888da6cb4232a1f5324e05c3f38c8bf4dc108899b87cffaaf5892efb3a0d53b2ed24637dbe39763a000000006b36ec80000000006d18200000240100002007ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2e32950e529924d91f44cb33b0cef1b5643fd4e0b93ac4bfce22924d97b93ba24514c40e77ce3bf89d168ffbc5150aefcd92c91cdfabc06c19a58e0b85bc2750a",
+       "4b4b43310103000000000000000007d66b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c407a252767c1f38979aafe077e53bae427ca249adbc21bf3db233104b8437da09ed3234b276d4ceda57d59bad14fbaf5a773c0f318c999de3a60d53c5a5b34c05f5088e699acbec3c54e37e4200fa959852424132d9220e452e8d2104d264b020000000006b36ec80000000006d182000000401000000e697eef54126a786d9982876cc275a37dce22daaa2be2d976e101424746d3b9e14c52557ab0c241c89dd06c0a724f10972d7fabdb7d254262c95b72f8fdc7502"
+      ],
+      "my_cert": "4b4b43310103000000000000000007d36b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c407ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2d404bc44565aedbb899150e5b0b3b32b9441bf0cb7884c33130da8dbc27dd2cfe8b30b5edf2e488bc0eb461da6709d39639b1e31d82c01fc65281f4bbdf69a19000000006b36ec80000000006d182000006401000060428d1fdc58b9537eefcd510eaf75af86eb4e35cbcd221344c27fa3b2ef856550567b3aad8e9c6acbac1f999475a3f385ba8da60918b833239f8db124bb85d908c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf31437891a972b361f03446bcc276e1a0833205ff483739d98fdcf77c8573739fb7a8a5b88ff20cff9e3ddffc9652c07ec5e35c9fd6c2fae804b024c157f8fcf0f",
+      "neigh": "c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3",
+      "lsid": "312dd7a2dc159601fb6fba8b5b57b3e2",
+      "cost": 250
+     },
+     {
+      "wire": "c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922000000290000000001020200c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3312dd7a2dc159601fb6fba8b5b57b3e20000000000c800005e8a7d6dacc3f611eac42091dae3c8c9c4899ce63370e9a957103913486e77ea045b5f18a46fd04b68b2d2c052d4db813730ededf2b64d73bffece3bdaaac6a5a9ae4b57da4fd4811f2b08ce669b10ed7a502122813d060a8318742a40fb2e0ec8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf307ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2312dd7a2dc159601fb6fba8b5b57b3e2000000c8019000c8ad1df3015efae722a38dc5ba53441e4f040e8f5b14eb3cd028e914150cb0bc09bdcfb623c48ac863705c7391c40f9a07d3a5bc2f28963e5c2af51a8cb2bb5479be2cf13ea4767810afa511dcd60491d4aef89ec83ab8ba50bc4493c55110f305",
+      "cache": [
+       "4b4b43310103000000000000000007d16b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922bc7cbcb5636375fa1d82434d466724d92377f53b980695dd49d26d0ce12205a57d54ecebbce431e705442ce490b7e38ddb3e824d731f0688d0a354ef7ab2106f000000006b36ec80000000006d182000002401000020c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3f4bb64dd0dba36f7aef7e44651a2749e13cbe06839e0fc6ded644ecff0b2319a7637089384690d26faab51566f657b08a76b93ee2fb020c3008f5293a9b34c00",
+       "4b4b43310103000000000000000007d26b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf355154f42065ea5a1bea05463826be2684eb92df92c100027aabaae57ca5542071373225c8862cf5164abe5201a25bfd91e591b730a6fd49b4d616cb21fcddc03000000006b36ec80000000006d18200000440100004007ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922346168fa065d492bf2848985fc1eaa4ddee381e9383194ee5923e2beaa42a4b5ca785b337567cb30873297c49b5de8194c553544c9fd3be98a5dea3b2126350d",
+       "4b4b43310103000000000000000007d36b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c407ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2d404bc44565aedbb899150e5b0b3b32b9441bf0cb7884c33130da8dbc27dd2cfe8b30b5edf2e488bc0eb461da6709d39639b1e31d82c01fc65281f4bbdf69a19000000006b36ec80000000006d182000006401000060428d1fdc58b9537eefcd510eaf75af86eb4e35cbcd221344c27fa3b2ef856550567b3aad8e9c6acbac1f999475a3f385ba8da60918b833239f8db124bb85d908c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf31437891a972b361f03446bcc276e1a0833205ff483739d98fdcf77c8573739fb7a8a5b88ff20cff9e3ddffc9652c07ec5e35c9fd6c2fae804b024c157f8fcf0f",
+       "4b4b43310103000000000000000007d46b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4428d1fdc58b9537eefcd510eaf75af86eb4e35cbcd221344c27fa3b2ef856550a118043359e7cb45ea8bb201e7c8b943f13456c0a4d1b11d4343a7828089fbbaf6f5050ec02809688f8850f7e9136b853dbb5941a00e60e5308d4efb7b096859000000006b36ec80000000006d18200000240100002007ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe26fa99e59d76d5e55c6134ce1dcf3fa2b8d2709e8f7eb14728c1838fb50702049a9a56bc568c2dc8ab86e735de53802f0d7ef22fd9d752ad994f9b61ff3f22d04",
+       "4b4b43310103000000000000000007d56b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4567b3aad8e9c6acbac1f999475a3f385ba8da60918b833239f8db124bb85d908ed5721c41369b6c6ef0cb8d688c5b8db90835d22bd4c7ea1888da6cb4232a1f5324e05c3f38c8bf4dc108899b87cffaaf5892efb3a0d53b2ed24637dbe39763a000000006b36ec80000000006d18200000240100002007ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2e32950e529924d91f44cb33b0cef1b5643fd4e0b93ac4bfce22924d97b93ba24514c40e77ce3bf89d168ffbc5150aefcd92c91cdfabc06c19a58e0b85bc2750a",
+       "4b4b43310103000000000000000007d66b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c407a252767c1f38979aafe077e53bae427ca249adbc21bf3db233104b8437da09ed3234b276d4ceda57d59bad14fbaf5a773c0f318c999de3a60d53c5a5b34c05f5088e699acbec3c54e37e4200fa959852424132d9220e452e8d2104d264b020000000006b36ec80000000006d182000000401000000e697eef54126a786d9982876cc275a37dce22daaa2be2d976e101424746d3b9e14c52557ab0c241c89dd06c0a724f10972d7fabdb7d254262c95b72f8fdc7502"
+      ],
+      "my_cert": "4b4b43310103000000000000000007d36b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c407ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2d404bc44565aedbb899150e5b0b3b32b9441bf0cb7884c33130da8dbc27dd2cfe8b30b5edf2e488bc0eb461da6709d39639b1e31d82c01fc65281f4bbdf69a19000000006b36ec80000000006d182000006401000060428d1fdc58b9537eefcd510eaf75af86eb4e35cbcd221344c27fa3b2ef856550567b3aad8e9c6acbac1f999475a3f385ba8da60918b833239f8db124bb85d908c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf31437891a972b361f03446bcc276e1a0833205ff483739d98fdcf77c8573739fb7a8a5b88ff20cff9e3ddffc9652c07ec5e35c9fd6c2fae804b024c157f8fcf0f",
+      "neigh": "c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3",
+      "lsid": "312dd7a2dc159601fb6fba8b5b57b3e2",
+      "cost": 250
+     },
+     {
+      "wire": "c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922000000290000000001020200c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3312dd7a2dc159601fb6fba8b5b57b3e20000000000c800005e8a7d6dacc3f611eac42091dbe3c8c9c4899ce63370e9a957103913486e77ea045b5f18a46fd04b68b2d2c052d4db813730ededf2b64d73bffece3bdaaac6a5a9ae4b57da4fd4811f2b08ce669b10ed7a502122813d060a8318742a40fb2e0ec8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf307ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2312dd7a2dc159601fb6fba8b5b57b3e2000000c8019000c8ad1df3015efae722a38dc5ba53441e4f040e8f5b14eb3cd028e914150cb0bc09bdcfb623c48ac863705c7391c40f9a07d3a5bc2f28963e5c2af51a8cb2bb5479be2cf13ea4767810afa511dcd60491d4aef89ec83ab8ba50bc4493c55110f3",
+      "cache": [
+       "4b4b43310103000000000000000007d16b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922bc7cbcb5636375fa1d82434d466724d92377f53b980695dd49d26d0ce12205a57d54ecebbce431e705442ce490b7e38ddb3e824d731f0688d0a354ef7ab2106f000000006b36ec80000000006d182000002401000020c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3f4bb64dd0dba36f7aef7e44651a2749e13cbe06839e0fc6ded644ecff0b2319a7637089384690d26faab51566f657b08a76b93ee2fb020c3008f5293a9b34c00",
+       "4b4b43310103000000000000000007d26b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf355154f42065ea5a1bea05463826be2684eb92df92c100027aabaae57ca5542071373225c8862cf5164abe5201a25bfd91e591b730a6fd49b4d616cb21fcddc03000000006b36ec80000000006d18200000440100004007ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922346168fa065d492bf2848985fc1eaa4ddee381e9383194ee5923e2beaa42a4b5ca785b337567cb30873297c49b5de8194c553544c9fd3be98a5dea3b2126350d",
+       "4b4b43310103000000000000000007d36b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c407ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2d404bc44565aedbb899150e5b0b3b32b9441bf0cb7884c33130da8dbc27dd2cfe8b30b5edf2e488bc0eb461da6709d39639b1e31d82c01fc65281f4bbdf69a19000000006b36ec80000000006d182000006401000060428d1fdc58b9537eefcd510eaf75af86eb4e35cbcd221344c27fa3b2ef856550567b3aad8e9c6acbac1f999475a3f385ba8da60918b833239f8db124bb85d908c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf31437891a972b361f03446bcc276e1a0833205ff483739d98fdcf77c8573739fb7a8a5b88ff20cff9e3ddffc9652c07ec5e35c9fd6c2fae804b024c157f8fcf0f",
+       "4b4b43310103000000000000000007d46b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4428d1fdc58b9537eefcd510eaf75af86eb4e35cbcd221344c27fa3b2ef856550a118043359e7cb45ea8bb201e7c8b943f13456c0a4d1b11d4343a7828089fbbaf6f5050ec02809688f8850f7e9136b853dbb5941a00e60e5308d4efb7b096859000000006b36ec80000000006d18200000240100002007ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe26fa99e59d76d5e55c6134ce1dcf3fa2b8d2709e8f7eb14728c1838fb50702049a9a56bc568c2dc8ab86e735de53802f0d7ef22fd9d752ad994f9b61ff3f22d04",
+       "4b4b43310103000000000000000007d56b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4567b3aad8e9c6acbac1f999475a3f385ba8da60918b833239f8db124bb85d908ed5721c41369b6c6ef0cb8d688c5b8db90835d22bd4c7ea1888da6cb4232a1f5324e05c3f38c8bf4dc108899b87cffaaf5892efb3a0d53b2ed24637dbe39763a000000006b36ec80000000006d18200000240100002007ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2e32950e529924d91f44cb33b0cef1b5643fd4e0b93ac4bfce22924d97b93ba24514c40e77ce3bf89d168ffbc5150aefcd92c91cdfabc06c19a58e0b85bc2750a",
+       "4b4b43310103000000000000000007d66b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c407a252767c1f38979aafe077e53bae427ca249adbc21bf3db233104b8437da09ed3234b276d4ceda57d59bad14fbaf5a773c0f318c999de3a60d53c5a5b34c05f5088e699acbec3c54e37e4200fa959852424132d9220e452e8d2104d264b020000000006b36ec80000000006d182000000401000000e697eef54126a786d9982876cc275a37dce22daaa2be2d976e101424746d3b9e14c52557ab0c241c89dd06c0a724f10972d7fabdb7d254262c95b72f8fdc7502"
+      ],
+      "my_cert": "4b4b43310103000000000000000007d36b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c407ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2d404bc44565aedbb899150e5b0b3b32b9441bf0cb7884c33130da8dbc27dd2cfe8b30b5edf2e488bc0eb461da6709d39639b1e31d82c01fc65281f4bbdf69a19000000006b36ec80000000006d182000006401000060428d1fdc58b9537eefcd510eaf75af86eb4e35cbcd221344c27fa3b2ef856550567b3aad8e9c6acbac1f999475a3f385ba8da60918b833239f8db124bb85d908c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf31437891a972b361f03446bcc276e1a0833205ff483739d98fdcf77c8573739fb7a8a5b88ff20cff9e3ddffc9652c07ec5e35c9fd6c2fae804b024c157f8fcf0f",
+      "neigh": "c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3",
+      "lsid": "312dd7a2dc159601fb6fba8b5b57b3e2",
+      "cost": 250
+     },
+     {
+      "wire": "c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922000000290000000001020200c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3312dd7a2dc159601fb6fba8b5b57b3e20000000000c800005e8a7d6dacc3f611eac42091dbe3c8c9c4899ce63370e9a957103913486e77ea045b5f18a46fd04b68b2d2c052d4db813730ededf2b64d73bffece3bdaaac6a5a9ae4b57da4fd4811f2b08ce669b10ed7a502122813d060a8318742a40fb2e0ec8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf307ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2312dd7a2dc159601fb6fba8b5b57b3e2000000c801900005ad1df3015efae722a38dc5ba53441e4f040e8f5b14eb3cd028e914150cb0bc094bded17651276dc6ade06532fc0bc17bd1aa99664e5a81266dea99f6155faac8e5155f79c380c45dbf4de3c684be65211ba0599b03aaf0d8eec019f472871a06",
+      "cache": [
+       "4b4b43310103000000000000000007d16b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922bc7cbcb5636375fa1d82434d466724d92377f53b980695dd49d26d0ce12205a57d54ecebbce431e705442ce490b7e38ddb3e824d731f0688d0a354ef7ab2106f000000006b36ec80000000006d182000002401000020c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3f4bb64dd0dba36f7aef7e44651a2749e13cbe06839e0fc6ded644ecff0b2319a7637089384690d26faab51566f657b08a76b93ee2fb020c3008f5293a9b34c00",
+       "4b4b43310103000000000000000007d26b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf355154f42065ea5a1bea05463826be2684eb92df92c100027aabaae57ca5542071373225c8862cf5164abe5201a25bfd91e591b730a6fd49b4d616cb21fcddc03000000006b36ec80000000006d18200000440100004007ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922346168fa065d492bf2848985fc1eaa4ddee381e9383194ee5923e2beaa42a4b5ca785b337567cb30873297c49b5de8194c553544c9fd3be98a5dea3b2126350d",
+       "4b4b43310103000000000000000007d36b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c407ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2d404bc44565aedbb899150e5b0b3b32b9441bf0cb7884c33130da8dbc27dd2cfe8b30b5edf2e488bc0eb461da6709d39639b1e31d82c01fc65281f4bbdf69a19000000006b36ec80000000006d182000006401000060428d1fdc58b9537eefcd510eaf75af86eb4e35cbcd221344c27fa3b2ef856550567b3aad8e9c6acbac1f999475a3f385ba8da60918b833239f8db124bb85d908c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf31437891a972b361f03446bcc276e1a0833205ff483739d98fdcf77c8573739fb7a8a5b88ff20cff9e3ddffc9652c07ec5e35c9fd6c2fae804b024c157f8fcf0f",
+       "4b4b43310103000000000000000007d46b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4428d1fdc58b9537eefcd510eaf75af86eb4e35cbcd221344c27fa3b2ef856550a118043359e7cb45ea8bb201e7c8b943f13456c0a4d1b11d4343a7828089fbbaf6f5050ec02809688f8850f7e9136b853dbb5941a00e60e5308d4efb7b096859000000006b36ec80000000006d18200000240100002007ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe26fa99e59d76d5e55c6134ce1dcf3fa2b8d2709e8f7eb14728c1838fb50702049a9a56bc568c2dc8ab86e735de53802f0d7ef22fd9d752ad994f9b61ff3f22d04",
+       "4b4b43310103000000000000000007d56b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4567b3aad8e9c6acbac1f999475a3f385ba8da60918b833239f8db124bb85d908ed5721c41369b6c6ef0cb8d688c5b8db90835d22bd4c7ea1888da6cb4232a1f5324e05c3f38c8bf4dc108899b87cffaaf5892efb3a0d53b2ed24637dbe39763a000000006b36ec80000000006d18200000240100002007ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2e32950e529924d91f44cb33b0cef1b5643fd4e0b93ac4bfce22924d97b93ba24514c40e77ce3bf89d168ffbc5150aefcd92c91cdfabc06c19a58e0b85bc2750a",
+       "4b4b43310103000000000000000007d66b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c407a252767c1f38979aafe077e53bae427ca249adbc21bf3db233104b8437da09ed3234b276d4ceda57d59bad14fbaf5a773c0f318c999de3a60d53c5a5b34c05f5088e699acbec3c54e37e4200fa959852424132d9220e452e8d2104d264b020000000006b36ec80000000006d182000000401000000e697eef54126a786d9982876cc275a37dce22daaa2be2d976e101424746d3b9e14c52557ab0c241c89dd06c0a724f10972d7fabdb7d254262c95b72f8fdc7502"
+      ],
+      "my_cert": "4b4b43310103000000000000000007d36b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c407ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2d404bc44565aedbb899150e5b0b3b32b9441bf0cb7884c33130da8dbc27dd2cfe8b30b5edf2e488bc0eb461da6709d39639b1e31d82c01fc65281f4bbdf69a19000000006b36ec80000000006d182000006401000060428d1fdc58b9537eefcd510eaf75af86eb4e35cbcd221344c27fa3b2ef856550567b3aad8e9c6acbac1f999475a3f385ba8da60918b833239f8db124bb85d908c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf31437891a972b361f03446bcc276e1a0833205ff483739d98fdcf77c8573739fb7a8a5b88ff20cff9e3ddffc9652c07ec5e35c9fd6c2fae804b024c157f8fcf0f",
+      "neigh": "c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3",
+      "lsid": "312dd7a2dc159601fb6fba8b5b57b3e2",
+      "cost": 250
+     }
+    ]
+   },
+   "python": {
+    "TH": "77612bdd76fd659a4b937dee435d34e05fc73095d2fd951efd5495039016c3c9",
+    "PRK": "6f1d9e28fd03e1592afa8efb8396359cf482e3e56600a2c6793976a05111de00",
+    "k_enc_i2r": "242066565e6bac23ea80ed7c133a66a9db5a8a8285151af5e53721e23c5f23a7",
+    "k_enc_r2i": "4eca3ae868d92366d5835e3de1a85d23c53aa7e90183c66c85aa6948a4691056",
+    "k_conf": "3f2da705d606d5148dea70d0ab58314d86990e99d79eb2963733e38330c3f933",
+    "k_tok_i2r": "df1d3faff23b9ee35292887ccedec818b84badb88fb38e63453ecc0b2cfd5418",
+    "k_tok_r2i": "041b0706f3027bd9c19bf293c7876e7749ec48736fc3fbeb77ca2f5b6bad9d86",
+    "k_ack_i2r": "b3d01c57158f445ecb8923b2413d821ce85c1c4e1c939443953df295365ab4aa",
+    "k_ack_r2i": "a9e84c789ddc68581243175a4183af7986fa722057b66202ef8de10a58cbb49a",
+    "LSID": "cf7820edbc7e53d87dc37b2674de0333",
+    "confirm_i": "7df28dc438f802a2602f6adfa15ffdfcb015a9f0ca5db61febd1e999dda3eb7a",
+    "confirm_r": "46f1a3f153d405be70daab420d0c49d7daa687e79ba44b5c4afb30fe5491efc9",
+    "k_enc_i2r_fase1": "45d26f925250367f6b7df157ba6f7550236c674f1dc2c82a476d4f6b743ce166",
+    "trama_fase0_ctr0": "100000120000000000000000d36cc514ce9c5ff0907f887026865eb4434282f46dc0a2cb8c6480f115aa72dd6467",
+    "trama_fase1_ctr0": "1001001900000000000000000481e3d0ee1e4107cd2105ea98e1d6ce13d88c4731afd7f7b181e5c1821c9977306968ff24e482ba50",
+    "checkpoint_id": "bc5f28ea6c64630cbeb92066c57f06f0",
+    "receipt_ok": true,
+    "cert_hash": [
+     "5e8a7d6dacc3f611eac42091dbe3c8c9c4899ce63370e9a957103913486e77ea",
+     "af105c81270cce6f7dfad0d37acf5b23dcea4d7641e42984c376cfffb224d36f",
+     "7e6acaa5b49e563a8d523251db59021d4ae1a28d2d07d2cc1551892f00072157",
+     "c0ce20b44de6285f4d07eb813e842cd9a1dfc6bae956f87641f13cb4ed20bca1",
+     "c0b3a26ab6c75ec8d7b2a8537a02888e91f21eac71a54aa9bfc69fce5f3ee93d",
+     "afdb6380de335a9611c565d212999559131aa60dd59033e762a885f1ee976c3e",
+     "6cdb069f2f2efe273aaec0bf905534d08e7e8793d3b3ff2c3d645bf29e227e40",
+     "c6920050e9198345026087c9c9f3276e6321e71196a201a25b1f20dbb9278fbb",
+     "c8eed1f7731f204956b12d2e43d3696a21394b2b86712a6ebc750da1d8eeb8fe",
+     "73ab3c6baa10637ebb61f3540529a29dce8c7e71e836d1153e62d7a327d71d7f",
+     "8cb422ad66a8416ba3dabed82d90a55cd23b55bdad5e63a0a9b4dd1821f4a3c9",
+     "0ccf622706625b1c829ff77f1fa75121ad81242532e643b340f801f12c676853",
+     "3c663bc7f4fb087359d1a766c712ef07b613b73f8680d3b48d9bd255afa3ec45",
+     "e2b50467cfae26d07c4f4f9102c7749b3b51385ed8c2bd34166d6f2e6b527a94",
+     "ed16a5efbca63227c2af06c1802ae4f51bf3013154963827edc4073956082b7c",
+     "d9919da57ce2bd496caaa17825c6c8928a30eb38f8ba0eda63822dddd41ebfb2",
+     "3007cde7ed4a2d1756906c6559b190b5258e9984f6da9c099566b8e982683b6e",
+     "dfbce9fa432b3a8dbefb6b869c3c3a85677d31344feb1ca1f793b51f0f358872",
+     "ddff39551cb0bf3ac199846ae1ce814969edc8a90c8ddbdbe74f8e3bf9f7567c",
+     "8a4d1e0601d8288be5b90131663364d7c56a996fddac520f36adf044a1bd35b8",
+     "261152be70567291d73b72f7643334b9a5b71cf4c8e53106dd1eab883a193173"
+    ]
+   },
+   "go": {
+    "LSID": "cf7820edbc7e53d87dc37b2674de0333",
+    "PRK": "6f1d9e28fd03e1592afa8efb8396359cf482e3e56600a2c6793976a05111de00",
+    "TH": "77612bdd76fd659a4b937dee435d34e05fc73095d2fd951efd5495039016c3c9",
+    "cert_hash": [
+     "5e8a7d6dacc3f611eac42091dbe3c8c9c4899ce63370e9a957103913486e77ea",
+     "af105c81270cce6f7dfad0d37acf5b23dcea4d7641e42984c376cfffb224d36f",
+     "7e6acaa5b49e563a8d523251db59021d4ae1a28d2d07d2cc1551892f00072157",
+     "c0ce20b44de6285f4d07eb813e842cd9a1dfc6bae956f87641f13cb4ed20bca1",
+     "c0b3a26ab6c75ec8d7b2a8537a02888e91f21eac71a54aa9bfc69fce5f3ee93d",
+     "afdb6380de335a9611c565d212999559131aa60dd59033e762a885f1ee976c3e",
+     "6cdb069f2f2efe273aaec0bf905534d08e7e8793d3b3ff2c3d645bf29e227e40",
+     "c6920050e9198345026087c9c9f3276e6321e71196a201a25b1f20dbb9278fbb",
+     "c8eed1f7731f204956b12d2e43d3696a21394b2b86712a6ebc750da1d8eeb8fe",
+     "73ab3c6baa10637ebb61f3540529a29dce8c7e71e836d1153e62d7a327d71d7f",
+     "8cb422ad66a8416ba3dabed82d90a55cd23b55bdad5e63a0a9b4dd1821f4a3c9",
+     "0ccf622706625b1c829ff77f1fa75121ad81242532e643b340f801f12c676853",
+     "3c663bc7f4fb087359d1a766c712ef07b613b73f8680d3b48d9bd255afa3ec45",
+     "e2b50467cfae26d07c4f4f9102c7749b3b51385ed8c2bd34166d6f2e6b527a94",
+     "ed16a5efbca63227c2af06c1802ae4f51bf3013154963827edc4073956082b7c",
+     "d9919da57ce2bd496caaa17825c6c8928a30eb38f8ba0eda63822dddd41ebfb2",
+     "3007cde7ed4a2d1756906c6559b190b5258e9984f6da9c099566b8e982683b6e",
+     "dfbce9fa432b3a8dbefb6b869c3c3a85677d31344feb1ca1f793b51f0f358872",
+     "ddff39551cb0bf3ac199846ae1ce814969edc8a90c8ddbdbe74f8e3bf9f7567c",
+     "8a4d1e0601d8288be5b90131663364d7c56a996fddac520f36adf044a1bd35b8",
+     "261152be70567291d73b72f7643334b9a5b71cf4c8e53106dd1eab883a193173"
+    ],
+    "cert_valid": [
+     "OK",
+     "C19 firma",
+     "C11 PK_ID no valida",
+     "C11 PK_ID no valida",
+     "C11 PK_ID no valida",
+     "C11 PK_ID no valida",
+     "C14 Allowed_Neighbors no canonica",
+     "C14 Allowed_Neighbors no canonica",
+     "C14 Allowed_Neighbors mal formada",
+     "OK",
+     "C01 longitud",
+     "C03 version",
+     "C09 extension critica desconocida",
+     "C07 extensiones no ordenadas o repetidas",
+     "C12 PK_DH ausente",
+     "C10 Subject_ID no es SHA3-256(PK_ID)",
+     "C20 emisor no encontrado",
+     "C17 caducado",
+     "C16 aun no valido",
+     "C23 revocado",
+     "C19 firma"
+    ],
+    "checkpoint_id": "bc5f28ea6c64630cbeb92066c57f06f0",
+    "confirm_i": "7df28dc438f802a2602f6adfa15ffdfcb015a9f0ca5db61febd1e999dda3eb7a",
+    "confirm_r": "46f1a3f153d405be70daab420d0c49d7daa687e79ba44b5c4afb30fe5491efc9",
+    "ed": [
+     "OK",
+     "V5 ecuacion (sin cofactor)",
+     "V2 S >= L",
+     "V2 S >= L",
+     "V3 A: orden pequeno",
+     "V3 A: orden pequeno",
+     "V4 R: orden pequeno",
+     "V3 A: codificacion invalida o no canonica",
+     "V4 R: codificacion invalida o no canonica",
+     "V3 A: codificacion invalida o no canonica",
+     "V3 A: codificacion invalida o no canonica",
+     "V4 R: codificacion invalida o no canonica",
+     "V1 longitud",
+     "V1 longitud",
+     "V1 longitud",
+     "V3 A: componente de torsion",
+     "V3 A: componente de torsion",
+     "V5 ecuacion (sin cofactor)"
+    ],
+    "k_ack_i2r": "b3d01c57158f445ecb8923b2413d821ce85c1c4e1c939443953df295365ab4aa",
+    "k_ack_r2i": "a9e84c789ddc68581243175a4183af7986fa722057b66202ef8de10a58cbb49a",
+    "k_conf": "3f2da705d606d5148dea70d0ab58314d86990e99d79eb2963733e38330c3f933",
+    "k_enc_i2r": "242066565e6bac23ea80ed7c133a66a9db5a8a8285151af5e53721e23c5f23a7",
+    "k_enc_i2r_fase1": "45d26f925250367f6b7df157ba6f7550236c674f1dc2c82a476d4f6b743ce166",
+    "k_enc_r2i": "4eca3ae868d92366d5835e3de1a85d23c53aa7e90183c66c85aa6948a4691056",
+    "k_tok_i2r": "df1d3faff23b9ee35292887ccedec818b84badb88fb38e63453ecc0b2cfd5418",
+    "k_tok_r2i": "041b0706f3027bd9c19bf293c7876e7749ec48736fc3fbeb77ca2f5b6bad9d86",
+    "receipt_ok": true,
+    "routes": [
+     "0/600/0",
+     "30/65535/1",
+     "22/65535/0",
+     "30/65535/1",
+     "1/65535/0",
+     "7/65535/0"
+    ],
+    "srls": [
+     "OK",
+     "OK",
+     "OK",
+     "S05 numero no creciente"
+    ],
+    "time": [
+     "SYNCED",
+     "1831161600",
+     "1831161300",
+     "C17 caducado (cota inferior)",
+     "",
+     "EXPIRED",
+     "true"
+    ],
+    "trama_fase0_ctr0": "100000120000000000000000d36cc514ce9c5ff0907f887026865eb4434282f46dc0a2cb8c6480f115aa72dd6467",
+    "trama_fase1_ctr0": "1001001900000000000000000481e3d0ee1e4107cd2105ea98e1d6ce13d88c4731afd7f7b181e5c1821c9977306968ff24e482ba50"
+   }
+  },
+  "certificados_negativos": [
+   {
+    "caso": "valido",
+    "python": "OK",
+    "go": "OK"
+   },
+   {
+    "caso": "bit alterado",
+    "python": "C19 firma",
+    "go": "C19 firma"
+   },
+   {
+    "caso": "PK_ID = identidad",
+    "python": "C11 PK_ID no valida",
+    "go": "C11 PK_ID no valida"
+   },
+   {
+    "caso": "PK_ID no canonica",
+    "python": "C11 PK_ID no valida",
+    "go": "C11 PK_ID no valida"
+   },
+   {
+    "caso": "PK_ID de orden mixto",
+    "python": "C11 PK_ID no valida",
+    "go": "C11 PK_ID no valida"
+   },
+   {
+    "caso": "PK_ID de orden 8",
+    "python": "C11 PK_ID no valida",
+    "go": "C11 PK_ID no valida"
+   },
+   {
+    "caso": "vecinos desordenados",
+    "python": "C14 Allowed_Neighbors no canonica",
+    "go": "C14 Allowed_Neighbors no canonica"
+   },
+   {
+    "caso": "vecinos repetidos",
+    "python": "C14 Allowed_Neighbors no canonica",
+    "go": "C14 Allowed_Neighbors no canonica"
+   },
+   {
+    "caso": "25 vecinos",
+    "python": "C14 Allowed_Neighbors mal formada",
+    "go": "C14 Allowed_Neighbors mal formada"
+   },
+   {
+    "caso": "24 vecinos",
+    "python": "OK",
+    "go": "OK"
+   },
+   {
+    "caso": "byte sobrante",
+    "python": "C01 longitud",
+    "go": "C01 longitud"
+   },
+   {
+    "caso": "version 2",
+    "python": "C03 version",
+    "go": "C03 version"
+   },
+   {
+    "caso": "extension critica desconocida",
+    "python": "C09 extension critica desconocida",
+    "go": "C09 extension critica desconocida"
+   },
+   {
+    "caso": "extensiones desordenadas",
+    "python": "C07 extensiones no ordenadas o repetidas",
+    "go": "C07 extensiones no ordenadas o repetidas"
+   },
+   {
+    "caso": "sin PK_DH",
+    "python": "C12 PK_DH ausente",
+    "go": "C12 PK_DH ausente"
+   },
+   {
+    "caso": "Subject_ID ajeno",
+    "python": "C10 Subject_ID no es SHA3-256(PK_ID)",
+    "go": "C10 Subject_ID no es SHA3-256(PK_ID)"
+   },
+   {
+    "caso": "emisor desconocido",
+    "python": "C20 emisor no encontrado",
+    "go": "C20 emisor no encontrado"
+   },
+   {
+    "caso": "caducado",
+    "python": "C17 caducado",
+    "go": "C17 caducado"
+   },
+   {
+    "caso": "aun no valido",
+    "python": "C16 aun no valido",
+    "go": "C16 aun no valido"
+   },
+   {
+    "caso": "revocado",
+    "python": "C23 revocado",
+    "go": "C23 revocado"
+   },
+   {
+    "caso": "firma no canonica S+L",
+    "python": "C19 firma",
+    "go": "C19 firma"
+   }
+  ],
+  "rutas_v4": {
+   "casos": [
+    "valida",
+    "falta un certificado",
+    "adyacencia no autorizada",
+    "Cert_Hash alterado",
+    "truncada",
+    "acumulado incoherente"
+   ],
+   "python": [
+    "0/600/0",
+    "30/65535/1",
+    "22/65535/0",
+    "30/65535/1",
+    "1/65535/0",
+    "7/65535/0"
+   ],
+   "go": [
+    "0/600/0",
+    "30/65535/1",
+    "22/65535/0",
+    "30/65535/1",
+    "1/65535/0",
+    "7/65535/0"
+   ]
+  }
+ },
+ "resumen": {
+  "pruebas_r61": 44,
+  "coinciden_con_lo_esperado": 44,
+  "por_grupo": {
+   "P_persistencia_y_reloj": "9/9",
+   "S_estados_srl": "5/5",
+   "N_lista_canonica_y_L00": "4/4",
+   "R_ruta_v4_y_cache": "6/6",
+   "I_sesion_tras_reinicio": "3/3",
+   "G_go": "17/17"
+  },
+  "aviso": "'Coincide' = el resultado es el que la especificacion predice, incluidos los casos en que predice que el ataque FUNCIONA.",
+  "nota_r6": "El grupo X de kkuet_vectors_r6.py se ejecuto contra el binario Go de la ronda 6; el binario actual cambia el protocolo (L00, rutas v4) y no es compatible con ese guion.",
+  "historial_de_fallos_en_la_primera_ejecucion": [
+   "Error de codigo del guion: una variable reutilizada con otro tipo detuvo la primera ejecucion antes del grupo G",
+   "P-03: escenario mal planteado; el certificado usado ya estaba caducado segun la cota restaurada y el rechazo salia por C17, no por la lista. Ahora usa un certificado de larga vida",
+   "N1-04: el atacante simulado se aplicaba L00 a si mismo y abandonaba; un atacante real no lo haria. Ahora omite esa comprobacion",
+   "G-05: dos errores del guion. La lista de revocacion del vector revocaba a B y Go rechazaba con razon las rutas que pasaban por B; y el caso de acumulado incoherente alteraba otro campo. Go y Python coincidian entre si en cinco de los seis casos desde el principio"
+  ]
+ }
+}

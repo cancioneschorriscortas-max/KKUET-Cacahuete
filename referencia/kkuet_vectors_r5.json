@@ -1,0 +1,1171 @@
+{
+ "GA_anclas": {
+  "parametros": {
+   "T_ANCHOR_s": 86400,
+   "N_ANCHOR_escrituras": 64,
+   "T_ANCHOR_MIN_s": 600,
+   "cambios_criticos": [
+    "version de la lista de revocacion",
+    "conjunto de testigos",
+    "evidencia de equivocacion registrada",
+    "ancla de confianza (CA)"
+   ],
+   "ventana_residual": {
+    "cambio_no_critico": "hasta 24 h o 63 escrituras, lo que ocurra antes",
+    "cambio_critico": "0 s; hasta 600 s si hubo otra ancla en los 10 min anteriores",
+    "maximo_anclas_por_dia": 144
+   }
+  },
+  "pruebas": [
+   {
+    "id": "GA-01",
+    "objetivo": "Umbral de cambios",
+    "estado_inicial": "63 escrituras no criticas",
+    "mensaje_o_ataque": "ninguno",
+    "resultado_esperado": "anclas: 0",
+    "resultado_obtenido": "anclas: 0",
+    "coincide": true,
+    "demuestra": "La politica de referencia decide anclar o no en esos instantes simulados.",
+    "no_demuestra": "No ejercita un TPM. El reloj es un entero."
+   },
+   {
+    "id": "GA-02",
+    "objetivo": "Umbral de cambios",
+    "estado_inicial": "llega la escritura 64",
+    "mensaje_o_ataque": "ninguno",
+    "resultado_esperado": "anclas: 1",
+    "resultado_obtenido": "anclas: 1",
+    "coincide": true,
+    "demuestra": "La politica de referencia decide anclar o no en esos instantes simulados.",
+    "no_demuestra": "No ejercita un TPM. El reloj es un entero."
+   },
+   {
+    "id": "GA-03",
+    "objetivo": "Cambio critico",
+    "estado_inicial": "ultima ancla hace 5000 s",
+    "mensaje_o_ataque": "cambia el conjunto de testigos",
+    "resultado_esperado": "anclas: 1",
+    "resultado_obtenido": "anclas: 1",
+    "coincide": true,
+    "demuestra": "La politica de referencia decide anclar o no en esos instantes simulados.",
+    "no_demuestra": "No ejercita un TPM. El reloj es un entero."
+   },
+   {
+    "id": "GA-04",
+    "objetivo": "Desgaste forzado",
+    "estado_inicial": "un atacante provoca 100 cambios criticos en 1 h",
+    "mensaje_o_ataque": "inundacion",
+    "resultado_esperado": "anclas: 7",
+    "resultado_obtenido": "anclas: 7",
+    "coincide": true,
+    "demuestra": "El limite de 10 min acota el desgaste; a cambio, un cambio critico puede quedar hasta 600 s sin anclar.",
+    "no_demuestra": "No ejercita un TPM. El reloj es un entero."
+   },
+   {
+    "id": "GA-05",
+    "objetivo": "Ancla periodica",
+    "estado_inicial": "1 cambio no critico",
+    "mensaje_o_ataque": "pasan 24 h",
+    "resultado_esperado": "antes de 24 h: 0; a las 24 h: 1",
+    "resultado_obtenido": "antes de 24 h: 0; a las 24 h: 1",
+    "coincide": true,
+    "demuestra": "La politica de referencia decide anclar o no en esos instantes simulados.",
+    "no_demuestra": "No ejercita un TPM. El reloj es un entero."
+   },
+   {
+    "id": "GA-06",
+    "objetivo": "Sin cambios no hay escrituras",
+    "estado_inicial": "10 dias sin cambios de estado",
+    "mensaje_o_ataque": "ninguno",
+    "resultado_esperado": "anclas: 0",
+    "resultado_obtenido": "anclas: 0",
+    "coincide": true,
+    "demuestra": "La politica de referencia decide anclar o no en esos instantes simulados.",
+    "no_demuestra": "No ejercita un TPM. El reloj es un entero."
+   }
+  ]
+ },
+ "GB_testigos": {
+  "modelo_de_fallos": {
+   "n": 4,
+   "f": 1,
+   "quorum": 3,
+   "bizantinos_max": 1,
+   "resto": "fallo por caida con recuperacion y almacenamiento persistente",
+   "condicion_de_seguridad": "2q - n >= f + 1  (aqui 6 - 4 = 2)",
+   "condicion_de_disponibilidad": "al menos q testigos alcanzables y honestos (aqui 3 de 4)"
+  },
+  "vector": {
+   "witness_set_hash": "c39b0a4361e928a29ae78504580040de36dc282ed63f5a8f930b173ced20ad22",
+   "checkpoint": "4b4b5545542d434b50542d7632000000c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922000000290000000300000000f7ad2c2a9a0272bbfa7799f74ad672085c860f271e1e9ca279238cca2cba4ef7c39b0a4361e928a29ae78504580040de36dc282ed63f5a8f930b173ced20ad22",
+   "firma_checkpoint": "71342187a0953e95a4a1610b906729f8daae811c3c15a1e4d5f323564ec247ace03dbec915e038e7c6c33d40fc61cc168632ac782afc9699e9bf372d1e68210c",
+   "checkpoint_id": "408f0131f5383822c4b29e18d9567cda",
+   "recibo_de_B": "4b4b5545542d57524350542d76310000c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3000000290000000300000000f7ad2c2a9a0272bbfa7799f74ad672085c860f271e1e9ca279238cca2cba4ef7c39b0a4361e928a29ae78504580040de36dc282ed63f5a8f930b173ced20ad22408f0131f5383822c4b29e18d9567cda01f824c0fc6b58be7c1b4ac777139ded660bf487ffc80900fee8c8e78e094c4ca45d36908ef31fb031efecb40f3f56d02f47a6c680035201740958c794a926820e",
+   "len_checkpoint": 124,
+   "len_recibo": 237
+  },
+  "pruebas": [
+   {
+    "id": "GB-01",
+    "objetivo": "Recibos de un checkpoint",
+    "estado_inicial": "4 testigos honestos",
+    "mensaje_o_ataque": "escritura 3",
+    "resultado_esperado": "4 recibos validos; confirmado: True",
+    "resultado_obtenido": "4 recibos validos; confirmado: True",
+    "coincide": true,
+    "demuestra": "La logica de referencia emite, verifica o rechaza el recibo asi, con firmas Ed25519 reales y verificacion estricta.",
+    "no_demuestra": "Un recibo prueba que la clave del testigo firmo la aceptacion; NO prueba que el dato siga en su flash. La flash es un diccionario en memoria."
+   },
+   {
+    "id": "GB-02",
+    "objetivo": "Reproducir el defecto de la ronda 4",
+    "estado_inicial": "testigo de la ronda 4 con la escritura 2 guardada",
+    "mensaje_o_ataque": "se le envia la escritura 1",
+    "resultado_esperado": "ack sin almacenar: True",
+    "resultado_obtenido": "ack sin almacenar: True",
+    "coincide": true,
+    "demuestra": "DEFECTO CONFIRMADO en el codigo de la ronda 4: ACK positivo de un checkpoint que no se guardo.",
+    "no_demuestra": "Un recibo prueba que la clave del testigo firmo la aceptacion; NO prueba que el dato siga en su flash. La flash es un diccionario en memoria."
+   },
+   {
+    "id": "GB-03",
+    "objetivo": "Checkpoint antiguo",
+    "estado_inicial": "testigo con la escritura 3",
+    "mensaje_o_ataque": "se le envia la escritura 1",
+    "resultado_esperado": "recibo invalido: no corresponde a este checkpoint|estado 2 referido a la escritura 3: True",
+    "resultado_obtenido": "recibo invalido: no corresponde a este checkpoint|estado 2 referido a la escritura 3: True",
+    "coincide": true,
+    "demuestra": "La logica de referencia emite, verifica o rechaza el recibo asi, con firmas Ed25519 reales y verificacion estricta.",
+    "no_demuestra": "Un recibo prueba que la clave del testigo firmo la aceptacion; NO prueba que el dato siga en su flash. La flash es un diccionario en memoria."
+   },
+   {
+    "id": "GB-04",
+    "objetivo": "Recibo de otro checkpoint",
+    "estado_inicial": "recibo valido de la escritura 2",
+    "mensaje_o_ataque": "se presenta como recibo de la escritura 3",
+    "resultado_esperado": "recibo invalido: no corresponde a este checkpoint",
+    "resultado_obtenido": "recibo invalido: no corresponde a este checkpoint",
+    "coincide": true,
+    "demuestra": "La logica de referencia emite, verifica o rechaza el recibo asi, con firmas Ed25519 reales y verificacion estricta.",
+    "no_demuestra": "Un recibo prueba que la clave del testigo firmo la aceptacion; NO prueba que el dato siga en su flash. La flash es un diccionario en memoria."
+   },
+   {
+    "id": "GB-05",
+    "objetivo": "Recibo de quien no es testigo",
+    "estado_inicial": "M no esta en el conjunto",
+    "mensaje_o_ataque": "M firma un recibo",
+    "resultado_esperado": "recibo invalido: firmante fuera del conjunto",
+    "resultado_obtenido": "recibo invalido: firmante fuera del conjunto",
+    "coincide": true,
+    "demuestra": "La logica de referencia emite, verifica o rechaza el recibo asi, con firmas Ed25519 reales y verificacion estricta.",
+    "no_demuestra": "Un recibo prueba que la clave del testigo firmo la aceptacion; NO prueba que el dato siga en su flash. La flash es un diccionario en memoria."
+   },
+   {
+    "id": "GB-06",
+    "objetivo": "El switch se fabrica un recibo",
+    "estado_inicial": "recibo de B",
+    "mensaje_o_ataque": "el switch observado sustituye la firma por la suya",
+    "resultado_esperado": "recibo invalido: firma",
+    "resultado_obtenido": "recibo invalido: firma",
+    "coincide": true,
+    "demuestra": "La logica de referencia emite, verifica o rechaza el recibo asi, con firmas Ed25519 reales y verificacion estricta.",
+    "no_demuestra": "Un recibo prueba que la clave del testigo firmo la aceptacion; NO prueba que el dato siga en su flash. La flash es un diccionario en memoria."
+   },
+   {
+    "id": "GB-07",
+    "objetivo": "Conjunto de testigos distinto",
+    "estado_inicial": "E recibe un checkpoint cuyo conjunto declarado no le incluye",
+    "mensaje_o_ataque": "checkpoint con otro Witness_Set_Hash",
+    "resultado_esperado": "recibo no positivo (estado 4)",
+    "resultado_obtenido": "recibo no positivo (estado 4)",
+    "coincide": true,
+    "demuestra": "La logica de referencia emite, verifica o rechaza el recibo asi, con firmas Ed25519 reales y verificacion estricta.",
+    "no_demuestra": "Un recibo prueba que la clave del testigo firmo la aceptacion; NO prueba que el dato siga en su flash. La flash es un diccionario en memoria."
+   },
+   {
+    "id": "GB-08",
+    "objetivo": "Equivocacion del switch",
+    "estado_inicial": "testigo con la escritura 3",
+    "mensaje_o_ataque": "otro contenido con el mismo Write_Index",
+    "resultado_esperado": "estado 3; evidencia guardada: 1",
+    "resultado_obtenido": "estado 3; evidencia guardada: 1",
+    "coincide": true,
+    "demuestra": "La logica de referencia emite, verifica o rechaza el recibo asi, con firmas Ed25519 reales y verificacion estricta.",
+    "no_demuestra": "Un recibo prueba que la clave del testigo firmo la aceptacion; NO prueba que el dato siga en su flash. La flash es un diccionario en memoria."
+   },
+   {
+    "id": "GB-09",
+    "objetivo": "Disponibilidad del quorum",
+    "estado_inicial": "n=4, f=1, q=3",
+    "mensaje_o_ataque": "un testigo mudo; dos testigos mudos",
+    "resultado_esperado": "con 1 mudo: confirmado True; con 2 mudos: confirmado False",
+    "resultado_obtenido": "con 1 mudo: confirmado True; con 2 mudos: confirmado False",
+    "coincide": true,
+    "demuestra": "La logica de referencia emite, verifica o rechaza el recibo asi, con firmas Ed25519 reales y verificacion estricta.",
+    "no_demuestra": "Un recibo prueba que la clave del testigo firmo la aceptacion; NO prueba que el dato siga en su flash. La flash es un diccionario en memoria."
+   },
+   {
+    "id": "GB-10",
+    "objetivo": "Testigo que firma el recibo y no guarda",
+    "estado_inicial": "C guardo la escritura 1; firma recibos de la 2 y la 3 sin almacenarlas",
+    "mensaje_o_ataque": "rollback del switch a la escritura 1",
+    "resultado_esperado": "ROLLBACK DETECTADO: un testigo guarda la escritura 3; TESTIGO INCONSISTENTE: C",
+    "resultado_obtenido": "ROLLBACK DETECTADO: un testigo guarda la escritura 3; TESTIGO INCONSISTENTE: C",
+    "coincide": true,
+    "demuestra": "Los recibos repartidos en el certificado de confirmacion dejan al testigo mentiroso contradicho por su propia firma.",
+    "no_demuestra": "Un recibo prueba que la clave del testigo firmo la aceptacion; NO prueba que el dato siga en su flash. La flash es un diccionario en memoria. La contradiccion solo aparece si otro testigo honesto conserva el certificado."
+   },
+   {
+    "id": "GB-11",
+    "objetivo": "Perdida de testigos",
+    "estado_inicial": "4 testigos con la escritura 3",
+    "mensaje_o_ataque": "uno pierde su flash; despues otro",
+    "resultado_esperado": "CONFIRMADO; TESTIGO INCONSISTENTE: B|CONFIRMADO; TESTIGO INCONSISTENTE: B,C",
+    "resultado_obtenido": "CONFIRMADO; TESTIGO INCONSISTENTE: B|CONFIRMADO; TESTIGO INCONSISTENTE: B,C",
+    "coincide": true,
+    "demuestra": "Un testigo que perdio su flash queda contradicho por su propio recibo: perdida de datos y mentira son indistinguibles para el protocolo. El estado local correcto se confirma igualmente.",
+    "no_demuestra": "Si el estado local fuese un rollback, bastaria un testigo honesto con evidencia para detectarlo; con todos vacios no se detectaria."
+   },
+   {
+    "id": "GB-12",
+    "objetivo": "Particion",
+    "estado_inicial": "ningun testigo alcanzable",
+    "mensaje_o_ataque": "carga del estado",
+    "resultado_esperado": "PROVISIONAL: 0 de 3 respuestas",
+    "resultado_obtenido": "PROVISIONAL: 0 de 3 respuestas",
+    "coincide": true,
+    "demuestra": "La logica de referencia emite, verifica o rechaza el recibo asi, con firmas Ed25519 reales y verificacion estricta.",
+    "no_demuestra": "Un recibo prueba que la clave del testigo firmo la aceptacion; NO prueba que el dato siga en su flash. La flash es un diccionario en memoria."
+   },
+   {
+    "id": "GB-13",
+    "objetivo": "Discrepancia benigna",
+    "estado_inicial": "E estuvo caido durante la escritura 3 y conserva la 2",
+    "mensaje_o_ataque": "carga del estado 3",
+    "resultado_esperado": "CONFIRMADO",
+    "resultado_obtenido": "CONFIRMADO",
+    "coincide": true,
+    "demuestra": "La logica de referencia emite, verifica o rechaza el recibo asi, con firmas Ed25519 reales y verificacion estricta.",
+    "no_demuestra": "Un recibo prueba que la clave del testigo firmo la aceptacion; NO prueba que el dato siga en su flash. La flash es un diccionario en memoria."
+   },
+   {
+    "id": "GB-14",
+    "objetivo": "Mas de f testigos maliciosos",
+    "estado_inicial": "B, C y D firman y descartan; E honesto esta caido",
+    "mensaje_o_ataque": "rollback a la escritura 1",
+    "resultado_esperado": "CONFIRMADO",
+    "resultado_obtenido": "CONFIRMADO",
+    "coincide": true,
+    "demuestra": "RIESGO ABIERTO: fuera del modelo (3 bizantinos con f=1) el rollback se confirma. Los recibos firmados quedan como prueba para una auditoria posterior.",
+    "no_demuestra": "Un recibo prueba que la clave del testigo firmo la aceptacion; NO prueba que el dato siga en su flash. La flash es un diccionario en memoria."
+   },
+   {
+    "id": "GB-15",
+    "objetivo": "El testigo honesto vuelve",
+    "estado_inicial": "mismo escenario; E vuelve",
+    "mensaje_o_ataque": "nueva consulta",
+    "resultado_esperado": "ROLLBACK DETECTADO: un testigo guarda la escritura 3; TESTIGO INCONSISTENTE: B,C,D",
+    "resultado_obtenido": "ROLLBACK DETECTADO: un testigo guarda la escritura 3; TESTIGO INCONSISTENTE: B,C,D",
+    "coincide": true,
+    "demuestra": "La logica de referencia emite, verifica o rechaza el recibo asi, con firmas Ed25519 reales y verificacion estricta.",
+    "no_demuestra": "Un recibo prueba que la clave del testigo firmo la aceptacion; NO prueba que el dato siga en su flash. La flash es un diccionario en memoria."
+   }
+  ]
+ },
+ "GC_entropia": {
+  "parametros": {
+   "credito_minimo_bits": 256,
+   "margen": 2,
+   "lectura_maxima_bytes": 4096,
+   "T_DEG_s": 3600,
+   "lectura_por_entropia_declarada": {
+    "6": 1024,
+    "1": 1024,
+    "0.5": 1024,
+    "0.125": 4096
+   },
+   "cortes": {
+    "6": {
+     "RCT": 5,
+     "APT": 25
+    },
+    "1": {
+     "RCT": 21,
+     "APT": 311
+    }
+   }
+  },
+  "pruebas": [
+   {
+    "id": "GC-01",
+    "objetivo": "Instanciacion",
+    "estado_inicial": "dos fuentes, 6 bits/byte declarados cada una",
+    "mensaje_o_ataque": "ninguno",
+    "resultado_esperado": "OK",
+    "resultado_obtenido": "OK",
+    "coincide": true,
+    "demuestra": "La logica de referencia aplica la politica ante fuentes simuladas con la entropia DECLARADA indicada.",
+    "no_demuestra": "La entropia declarada es un parametro; no se ha estimado ninguna fuente real segun SP 800-90B."
+   },
+   {
+    "id": "GC-02",
+    "objetivo": "Una fuente falla en la resiembra",
+    "estado_inicial": "generador instanciado con ambas",
+    "mensaje_o_ataque": "la fuente A deja de responder en t=100",
+    "resultado_esperado": "DEGRADED: solo fuente B hasta t=3700",
+    "resultado_obtenido": "DEGRADED: solo fuente B hasta t=3700",
+    "coincide": true,
+    "demuestra": "La logica de referencia aplica la politica ante fuentes simuladas con la entropia DECLARADA indicada.",
+    "no_demuestra": "La entropia declarada es un parametro; no se ha estimado ninguna fuente real segun SP 800-90B."
+   },
+   {
+    "id": "GC-03",
+    "objetivo": "Limite temporal de DEGRADED",
+    "estado_inicial": "DEGRADED desde t=100",
+    "mensaje_o_ataque": "la fuente A sigue caida",
+    "resultado_esperado": "DEGRADED: solo fuente B hasta t=3700|FAIL: DEGRADED agotado: 3600 s con una sola fuente",
+    "resultado_obtenido": "DEGRADED: solo fuente B hasta t=3700|FAIL: DEGRADED agotado: 3600 s con una sola fuente",
+    "coincide": true,
+    "demuestra": "Una sola fuente no se declara suficiente de forma indefinida: es una tolerancia con plazo.",
+    "no_demuestra": "La entropia declarada es un parametro; no se ha estimado ninguna fuente real segun SP 800-90B."
+   },
+   {
+    "id": "GC-04",
+    "objetivo": "Recuperacion",
+    "estado_inicial": "DEGRADED",
+    "mensaje_o_ataque": "la fuente A vuelve antes del plazo",
+    "resultado_esperado": "OK",
+    "resultado_obtenido": "OK",
+    "coincide": true,
+    "demuestra": "La logica de referencia aplica la politica ante fuentes simuladas con la entropia DECLARADA indicada.",
+    "no_demuestra": "La entropia declarada es un parametro; no se ha estimado ninguna fuente real segun SP 800-90B."
+   },
+   {
+    "id": "GC-05",
+    "objetivo": "Instanciar con una sola fuente",
+    "estado_inicial": "arranque",
+    "mensaje_o_ataque": "fuente A bloqueada",
+    "resultado_esperado": "FAIL: instanciacion: fuente A bloqueada",
+    "resultado_obtenido": "FAIL: instanciacion: fuente A bloqueada",
+    "coincide": true,
+    "demuestra": "La logica de referencia aplica la politica ante fuentes simuladas con la entropia DECLARADA indicada.",
+    "no_demuestra": "La entropia declarada es un parametro; no se ha estimado ninguna fuente real segun SP 800-90B."
+   },
+   {
+    "id": "GC-06",
+    "objetivo": "Fuente con entropia declarada insuficiente",
+    "estado_inicial": "fuente A declarada a 0,1 bits/byte",
+    "mensaje_o_ataque": "ninguno",
+    "resultado_esperado": "FAIL: fuente A inadmisible: entropia declarada 0.100 < 0.125 bits/byte",
+    "resultado_obtenido": "FAIL: fuente A inadmisible: entropia declarada 0.100 < 0.125 bits/byte",
+    "coincide": true,
+    "demuestra": "La logica de referencia aplica la politica ante fuentes simuladas con la entropia DECLARADA indicada.",
+    "no_demuestra": "La entropia declarada es un parametro; no se ha estimado ninguna fuente real segun SP 800-90B."
+   },
+   {
+    "id": "GC-07",
+    "objetivo": "Fuentes identicas",
+    "estado_inicial": "A y B entregan el mismo flujo",
+    "mensaje_o_ataque": "falta total de independencia",
+    "resultado_esperado": "FAIL: instanciacion: fuentes correlacionadas (1024 de 1024 bytes iguales)",
+    "resultado_obtenido": "FAIL: instanciacion: fuentes correlacionadas (1024 de 1024 bytes iguales)",
+    "coincide": true,
+    "demuestra": "La logica de referencia aplica la politica ante fuentes simuladas con la entropia DECLARADA indicada.",
+    "no_demuestra": "La entropia declarada es un parametro; no se ha estimado ninguna fuente real segun SP 800-90B."
+   },
+   {
+    "id": "GC-08",
+    "objetivo": "Fuentes dependientes no identicas",
+    "estado_inicial": "B = A XOR 0x55",
+    "mensaje_o_ataque": "dependencia total que no produce bytes iguales",
+    "resultado_esperado": "OK",
+    "resultado_obtenido": "OK",
+    "coincide": true,
+    "demuestra": "RIESGO ABIERTO: la independencia no se puede comprobar desde las salidas; hay que justificarla por diseno del hardware.",
+    "no_demuestra": "La entropia declarada es un parametro; no se ha estimado ninguna fuente real segun SP 800-90B."
+   },
+   {
+    "id": "GC-09",
+    "objetivo": "Entropia sobrestimada",
+    "estado_inicial": "fuente A con 5 bits reales por byte, declarada a 6",
+    "mensaje_o_ataque": "sobrestimacion moderada",
+    "resultado_esperado": "OK",
+    "resultado_obtenido": "OK",
+    "coincide": true,
+    "demuestra": "RIESGO ABIERTO: las pruebas de salud no son una estimacion de entropia; una sobrestimacion moderada pasa.",
+    "no_demuestra": "La entropia declarada es un parametro; no se ha estimado ninguna fuente real segun SP 800-90B."
+   },
+   {
+    "id": "GC-10",
+    "objetivo": "Fuente pobre pero declarada honestamente",
+    "estado_inicial": "fuente A declarada a 1 bit/byte",
+    "mensaje_o_ataque": "ninguno",
+    "resultado_esperado": "OK; lectura A: 1024 bytes; credito A: 1024 bits",
+    "resultado_obtenido": "OK; lectura A: 1024 bytes; credito A: 1024 bits",
+    "coincide": true,
+    "demuestra": "La logica de referencia aplica la politica ante fuentes simuladas con la entropia DECLARADA indicada.",
+    "no_demuestra": "La entropia declarada es un parametro; no se ha estimado ninguna fuente real segun SP 800-90B."
+   },
+   {
+    "id": "GC-11",
+    "objetivo": "Fallan las dos",
+    "estado_inicial": "generador en OK",
+    "mensaje_o_ataque": "ambas fuentes caen",
+    "resultado_esperado": "FAIL: reseed: ninguna fuente",
+    "resultado_obtenido": "FAIL: reseed: ninguna fuente",
+    "coincide": true,
+    "demuestra": "La logica de referencia aplica la politica ante fuentes simuladas con la entropia DECLARADA indicada.",
+    "no_demuestra": "La entropia declarada es un parametro; no se ha estimado ninguna fuente real segun SP 800-90B."
+   }
+  ]
+ },
+ "GD_frescura_por_salto": {
+  "parametros": {
+   "T_RECHECK_s": 30,
+   "T_CHAL_s": 5,
+   "T_BATCH_s": 1,
+   "obsolescencia_maxima_s": 36,
+   "len_desafio": 170,
+   "len_declaracion": 255
+  },
+  "vector": {
+   "desafio": "4b4b5545542d5245564348414c2d7632c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e92200000029000000000102c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf307ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2428d1fdc58b9537eefcd510eaf75af86eb4e35cbcd221344c27fa3b2ef856550000102030405060708090a0b0c0d0e0f",
+   "declaracion_de_B": "4b4b5545542d5245564241542d763100c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e92200000029000000000102c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf307ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2000001b137e45f2371fe05ef845a33fc78f5d75d4310aeb095b5a997d0bec5d7ee10ddf8ac186ed7351acfce3c56fd5c871947cbd85499e00b324980c3332534ad1b0c000109c1d10b3cf205853d9be083eda2615dd46d683ac4a438ab310670dee3d5dbc2c9a0d714de60b21510c746d7d085bbe843c3b936a21aa420de27935ee5dcb90e",
+   "prueba_merkle_vacia_con_lote_de_1": true
+  },
+  "pruebas": [
+   {
+    "id": "GD-01",
+    "objetivo": "Ruta de 4 saltos vigente",
+    "estado_inicial": "A-B-C-M-D; B en revision 1",
+    "mensaje_o_ataque": "ninguno",
+    "resultado_esperado": "aceptado, metrica=1300|confirmada (3 desafios)",
+    "resultado_obtenido": "aceptado, metrica=1300|confirmada (3 desafios)",
+    "coincide": true,
+    "demuestra": "La verificacion de referencia confirma o retira la ruta asi, sobre anuncios y respuestas firmados reales.",
+    "no_demuestra": "No hay red, colas ni temporizadores reales; 'sin respuesta' es un valor nulo. El coste no esta medido."
+   },
+   {
+    "id": "GD-02",
+    "objetivo": "Limite de la regla de la ronda 4",
+    "estado_inicial": "B cambio a revision 1; C y M coludidos presentan la cadena antigua",
+    "mensaje_o_ataque": "D aplica la regla de la ronda 4 (solo el penultimo bloque)",
+    "resultado_esperado": "confirmada",
+    "resultado_obtenido": "confirmada",
+    "coincide": true,
+    "demuestra": "DEFECTO de alcance de la ronda 4: con el penultimo firmante coludido, un bloque obsoleto mas arriba no se detecta.",
+    "no_demuestra": "No hay red, colas ni temporizadores reales; 'sin respuesta' es un valor nulo. El coste no esta medido."
+   },
+   {
+    "id": "GD-03",
+    "objetivo": "Mismo ataque con desafio por salto",
+    "estado_inicial": "igual que GD-02",
+    "mensaje_o_ataque": "D desafia a A, B y C",
+    "resultado_esperado": "R19 en el bloque 1 (B): ruta retirada",
+    "resultado_obtenido": "R19 en el bloque 1 (B): ruta retirada",
+    "coincide": true,
+    "demuestra": "La verificacion de referencia confirma o retira la ruta asi, sobre anuncios y respuestas firmados reales.",
+    "no_demuestra": "No hay red, colas ni temporizadores reales; 'sin respuesta' es un valor nulo. El coste no esta medido."
+   },
+   {
+    "id": "GD-04",
+    "objetivo": "Desafio descartado en un salto",
+    "estado_inicial": "ruta vigente",
+    "mensaje_o_ataque": "M no reenvia el desafio dirigido a B",
+    "resultado_esperado": "R20 en el bloque 1 (B): ruta retirada",
+    "resultado_obtenido": "R20 en el bloque 1 (B): ruta retirada",
+    "coincide": true,
+    "demuestra": "La verificacion de referencia confirma o retira la ruta asi, sobre anuncios y respuestas firmados reales.",
+    "no_demuestra": "No hay red, colas ni temporizadores reales; 'sin respuesta' es un valor nulo. El coste no esta medido."
+   },
+   {
+    "id": "GD-05",
+    "objetivo": "Respuesta por lotes",
+    "estado_inicial": "8 desafios al mismo firmante en el mismo segundo",
+    "mensaje_o_ataque": "una sola firma con raiz de Merkle",
+    "resultado_esperado": "firmas: 1; respuestas validas: 8; longitud de prueba: 3 hashes",
+    "resultado_obtenido": "firmas: 1; respuestas validas: 8; longitud de prueba: 3 hashes",
+    "coincide": true,
+    "demuestra": "La verificacion de referencia confirma o retira la ruta asi, sobre anuncios y respuestas firmados reales.",
+    "no_demuestra": "No hay red, colas ni temporizadores reales; 'sin respuesta' es un valor nulo. El coste no esta medido."
+   },
+   {
+    "id": "GD-06",
+    "objetivo": "Nonce que no esta en el lote",
+    "estado_inicial": "declaracion valida para otros 8 nonces",
+    "mensaje_o_ataque": "se presenta para un noveno",
+    "resultado_esperado": "R21",
+    "resultado_obtenido": "R21",
+    "coincide": true,
+    "demuestra": "La verificacion de referencia confirma o retira la ruta asi, sobre anuncios y respuestas firmados reales.",
+    "no_demuestra": "No hay red, colas ni temporizadores reales; 'sin respuesta' es un valor nulo. El coste no esta medido."
+   },
+   {
+    "id": "GD-07",
+    "objetivo": "Declaracion de otra arista",
+    "estado_inicial": "declaracion de B sobre B-C",
+    "mensaje_o_ataque": "se presenta como respuesta sobre A-B",
+    "resultado_esperado": "R21",
+    "resultado_obtenido": "R21",
+    "coincide": true,
+    "demuestra": "La verificacion de referencia confirma o retira la ruta asi, sobre anuncios y respuestas firmados reales.",
+    "no_demuestra": "No hay red, colas ni temporizadores reales; 'sin respuesta' es un valor nulo. El coste no esta medido."
+   },
+   {
+    "id": "GD-08",
+    "objetivo": "Todos los intermedios coludidos",
+    "estado_inicial": "B, C y M mienten; A no ha cambiado",
+    "mensaje_o_ataque": "cadena antigua",
+    "resultado_esperado": "confirmada (3 desafios)",
+    "resultado_obtenido": "confirmada (3 desafios)",
+    "coincide": true,
+    "demuestra": "RIESGO ABIERTO: si el propio firmante del bloque obsoleto miente, ningun desafio lo descubre.",
+    "no_demuestra": "No hay red, colas ni temporizadores reales; 'sin respuesta' es un valor nulo. El coste no esta medido."
+   },
+   {
+    "id": "GD-09",
+    "objetivo": "Cambio entre dos comprobaciones",
+    "estado_inicial": "confirmada en t=0 con revision 0 vigente; B cambia en t=5",
+    "mensaje_o_ataque": "M sigue con la cadena antigua; nuevo desafio en t=30",
+    "resultado_esperado": "confirmada (3 desafios)|R19 en el bloque 1 (B): ruta retirada",
+    "resultado_obtenido": "confirmada (3 desafios)|R19 en el bloque 1 (B): ruta retirada",
+    "coincide": true,
+    "demuestra": "VENTANA DECLARADA: entre t=5 y t=30 el trafico sigue un coste obsoleto. No es frescura instantanea.",
+    "no_demuestra": "No hay red, colas ni temporizadores reales; 'sin respuesta' es un valor nulo. El coste no esta medido."
+   }
+  ]
+ },
+ "GE_semilla": {
+  "parametros": {
+   "ventana": 1024,
+   "muestreo": "1/16",
+   "copias_de_cada_mensaje": 3,
+   "max_void_por_64_ventanas": 2,
+   "bytes_por_ventana": {
+    "COMMIT": 36,
+    "CLOSED": 132,
+    "REVEAL": 36,
+    "ACK": 20
+   }
+  },
+  "prob_no_detectar_m_tramas_declaradas_de_mas": {
+   "1": 0.9375,
+   "10": 0.524460475048727,
+   "50": 0.03967928337324772,
+   "100": 0.0015744455290144929,
+   "200": 2.478878723833726e-06
+  },
+  "pruebas": [
+   {
+    "id": "GE-01",
+    "objetivo": "Ventana honesta",
+    "estado_inicial": "2 % de perdidas",
+    "mensaje_o_ataque": "ninguno",
+    "resultado_esperado": "verificado; declarada = real: True",
+    "resultado_obtenido": "verificado; declarada = real: True",
+    "coincide": true,
+    "demuestra": "La maquina de estados de referencia da ese veredicto; perdidas simuladas e independientes.",
+    "no_demuestra": "No hay enlace real. Un receptor malicioso que reciba la semilla antes de tiempo y calle no se detecta."
+   },
+   {
+    "id": "GE-02",
+    "objetivo": "Semilla revelada distinta de la comprometida",
+    "estado_inicial": "compromiso recibido",
+    "mensaje_o_ataque": "el emisor revela otra semilla",
+    "resultado_esperado": "el receptor rechaza la revelacion: no coincide con el compromiso",
+    "resultado_obtenido": "el receptor rechaza la revelacion: no coincide con el compromiso",
+    "coincide": true,
+    "demuestra": "El emisor no puede elegir la muestra despues de ver que tramas se perdieron.",
+    "no_demuestra": "No hay enlace real. Un receptor malicioso que reciba la semilla antes de tiempo y calle no se detecta."
+   },
+   {
+    "id": "GE-03",
+    "objetivo": "Revelacion anticipada, receptor honesto",
+    "estado_inicial": "ventana en curso",
+    "mensaje_o_ataque": "llega REVEAL antes de que el receptor envie CLOSED",
+    "resultado_esperado": "VOID: el receptor denuncia revelacion anticipada",
+    "resultado_obtenido": "VOID: el receptor denuncia revelacion anticipada",
+    "coincide": true,
+    "demuestra": "La maquina de estados de referencia da ese veredicto; perdidas simuladas e independientes.",
+    "no_demuestra": "No hay enlace real. Un receptor malicioso que reciba la semilla antes de tiempo y calle no se detecta."
+   },
+   {
+    "id": "GE-04",
+    "objetivo": "Revelacion anticipada, receptor que la aprovecha",
+    "estado_inicial": "10 % de perdidas; el receptor conoce la semilla durante la ventana",
+    "mensaje_o_ataque": "recupera o protege solo las muestreadas y calla",
+    "resultado_esperado": "todas verificadas: True",
+    "resultado_obtenido": "todas verificadas: True",
+    "coincide": true,
+    "demuestra": "RIESGO ABIERTO: una fuga de la semilla ante un receptor malicioso no deja rastro. La perdida real media fue 0.100.",
+    "no_demuestra": "No hay enlace real. Un receptor malicioso que reciba la semilla antes de tiempo y calle no se detecta."
+   },
+   {
+    "id": "GE-05",
+    "objetivo": "Receptor que declara de mas en el cierre",
+    "estado_inicial": "25 % de perdidas; 1500 ventanas por caso",
+    "mensaje_o_ataque": "marca como recibidas m tramas perdidas, sin conocer la muestra",
+    "resultado_esperado": "tasa de no deteccion dentro de +-0,04 de (15/16)^m para m=1,10,50: True",
+    "resultado_obtenido": "tasa de no deteccion dentro de +-0,04 de (15/16)^m para m=1,10,50: True",
+    "coincide": true,
+    "demuestra": "La probabilidad de colar m tramas falsas es (15/16)^m: medido {1: 0.934, 10: 0.539, 50: 0.037}.",
+    "no_demuestra": "No hay enlace real. Un receptor malicioso que reciba la semilla antes de tiempo y calle no se detecta. Declarar de mas unas pocas tramas pasa casi siempre: la garantia es estadistica."
+   },
+   {
+    "id": "GE-06",
+    "objetivo": "Compromiso perdido",
+    "estado_inicial": "las tres copias de COMMIT se pierden",
+    "mensaje_o_ataque": "ninguno",
+    "resultado_esperado": "VOID: sin compromiso",
+    "resultado_obtenido": "VOID: sin compromiso",
+    "coincide": true,
+    "demuestra": "La maquina de estados de referencia da ese veredicto; perdidas simuladas e independientes.",
+    "no_demuestra": "No hay enlace real. Un receptor malicioso que reciba la semilla antes de tiempo y calle no se detecta."
+   },
+   {
+    "id": "GE-07",
+    "objetivo": "Cierre perdido",
+    "estado_inicial": "las tres copias de CLOSED se pierden",
+    "mensaje_o_ataque": "ninguno",
+    "resultado_esperado": "ventana contada como perdida: sin cierre del receptor",
+    "resultado_obtenido": "ventana contada como perdida: sin cierre del receptor",
+    "coincide": true,
+    "demuestra": "La maquina de estados de referencia da ese veredicto; perdidas simuladas e independientes.",
+    "no_demuestra": "No hay enlace real. Un receptor malicioso que reciba la semilla antes de tiempo y calle no se detecta."
+   },
+   {
+    "id": "GE-08",
+    "objetivo": "Acuse perdido",
+    "estado_inicial": "las tres copias de ACK se pierden",
+    "mensaje_o_ataque": "ninguno",
+    "resultado_esperado": "ventana contada como perdida: sin acuse",
+    "resultado_obtenido": "ventana contada como perdida: sin acuse",
+    "coincide": true,
+    "demuestra": "La maquina de estados de referencia da ese veredicto; perdidas simuladas e independientes.",
+    "no_demuestra": "No hay enlace real. Un receptor malicioso que reciba la semilla antes de tiempo y calle no se detecta."
+   },
+   {
+    "id": "GE-09",
+    "objetivo": "Ventana incompleta",
+    "estado_inicial": "el enlace se reinicia en la trama 500",
+    "mensaje_o_ataque": "ninguno",
+    "resultado_esperado": "VOID: ventana incompleta",
+    "resultado_obtenido": "VOID: ventana incompleta",
+    "coincide": true,
+    "demuestra": "La maquina de estados de referencia da ese veredicto; perdidas simuladas e independientes.",
+    "no_demuestra": "No hay enlace real. Un receptor malicioso que reciba la semilla antes de tiempo y calle no se detecta."
+   },
+   {
+    "id": "GE-10",
+    "objetivo": "Receptor que cambia su declaracion tras la revelacion",
+    "estado_inicial": "CLOSED enviado con las perdidas reales",
+    "mensaje_o_ataque": "el ACK se calcula como si lo hubiera recibido todo",
+    "resultado_esperado": "acuse invalido: ventana contada como perdida",
+    "resultado_obtenido": "acuse invalido: ventana contada como perdida",
+    "coincide": true,
+    "demuestra": "El emisor verifica contra el bitmap de CLOSED, fijado antes de conocer la semilla.",
+    "no_demuestra": "No hay enlace real. Un receptor malicioso que reciba la semilla antes de tiempo y calle no se detecta."
+   },
+   {
+    "id": "GE-11",
+    "objetivo": "Abuso de VOID",
+    "estado_inicial": "64 ventanas",
+    "mensaje_o_ataque": "el receptor denuncia revelacion anticipada en 10",
+    "resultado_esperado": "ventanas contadas como perdidas: 8",
+    "resultado_obtenido": "ventanas contadas como perdidas: 8",
+    "coincide": true,
+    "demuestra": "La maquina de estados de referencia da ese veredicto; perdidas simuladas e independientes.",
+    "no_demuestra": "Es aritmetica de la regla, no una ejecucion."
+   },
+   {
+    "id": "GE-12",
+    "objetivo": "Categorias de perdida",
+    "estado_inicial": "A envia 100000; B declara 99000 integras, 800 incorregibles, reenvia 97000, 500 por congestion, 300 internas",
+    "mensaje_o_ataque": "libros firmados de A y B",
+    "resultado_esperado": "descuadre de contabilidad en el enlace: 200; perdida fisica declarada por el receptor: 800; descarte por congestion declarado: 500; descarte interno declarado: 300; descuadre interno del nodo: 1200",
+    "resultado_obtenido": "descuadre de contabilidad en el enlace: 200; perdida fisica declarada por el receptor: 800; descarte por congestion declarado: 500; descarte interno declarado: 300; descuadre interno del nodo: 1200",
+    "coincide": true,
+    "demuestra": "Las cuatro categorias se separan; solo los dos descuadres son hechos comprobables, el resto son declaraciones.",
+    "no_demuestra": "No hay enlace real. Un receptor malicioso que reciba la semilla antes de tiempo y calle no se detecta."
+   }
+  ]
+ },
+ "GF_cert": {
+  "vector": {
+   "raiz_seed": "cacacacacacacacacacacacacacacacacacacacacacacacacacacacacacacaca",
+   "intermedia_seed": "cbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcb",
+   "cert_raiz": "4b4b4331010100000000000000000001e03c6f6bd15e4e2317d6124fe2f4efdbe0a8bb903cd6014041e2ef9bf06141a4e03c6f6bd15e4e2317d6124fe2f4efdbe0a8bb903cd6014041e2ef9bf06141a4466627d52773c9d5cda6c8fd28ea31ec7b94e68aa8d42e2ad31a75dc8d24ed070000000000000000000000000000000000000000000000000000000000000000000000006b36ec80000000007fe4230000050201000101bdfe8177917670bc298bc39f4b0e09f151b575331628f24112cbbbd7c4da2f3dcdb45c6e9c013b2c4be39eb8b34cf44732e8b2135953acad655d4136d0fd160c",
+   "cert_intermedia": "4b4b4331010200000000000000000002e03c6f6bd15e4e2317d6124fe2f4efdbe0a8bb903cd6014041e2ef9bf06141a46b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c286554ac7959b2df1a97768b8c146a76d1fc528c34a14e648784a4ebc27ecef0000000000000000000000000000000000000000000000000000000000000000000000006b36ec80000000006d182000000502010001008aaacf03f2931e95e6e799aa22a79033a60df5d5cd5339878b5d74b5c7ae79cb4e8459a6d959d6972c364d58d5b53ca7280759e0b1c3585e9d756672d8a2f403",
+   "cert_A": "4b4b43310103000000000000000003e96b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922bc7cbcb5636375fa1d82434d466724d92377f53b980695dd49d26d0ce12205a57d54ecebbce431e705442ce490b7e38ddb3e824d731f0688d0a354ef7ab2106f000000006b36ec80000000006d182000006201000040c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf307ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe20400001a73776974636820412c2062616e636f2064652070727565626173345f05023de36ef081e279ae8179e9b9745873fe44ca2ef8593e3df1eb78928cee6ff510dca3482b785160740bde73b62bd468aebd8503bc69cee1cfcccf9508",
+   "cert_B": "4b4b43310103000000000000000003ea6b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf355154f42065ea5a1bea05463826be2684eb92df92c100027aabaae57ca5542071373225c8862cf5164abe5201a25bfd91e591b730a6fd49b4d616cb21fcddc03000000006b36ec80000000006d18200000007ccf6d946ca2c145fc5eb4dc4627a72a0236b1d98041c77fb76423dbf43ad78a031cb60b0eff36413395700c7dcf7e314f02c467ec9be5ccb77b861dec33190b",
+   "cert_hash_A": "e0e2d16874b2e26da0e0cf7638eca9027e8f91d7bb40316cfb8f8449f755763b",
+   "cert_hash_B": "c253675fb29e13cba74ea33066cb3dada65db8ffe17f5714712489086e2e3a93",
+   "len_cert_A": 324,
+   "len_cert_B": 226,
+   "ahora": 1800000000,
+   "not_before": 1798761600,
+   "not_after": 1830297600
+  },
+  "pruebas": [
+   {
+    "id": "GF-01",
+    "objetivo": "Cadena valida",
+    "estado_inicial": "raiz en el almacen de confianza; intermedia; switch A",
+    "mensaje_o_ataque": "ninguno",
+    "resultado_esperado": "OK|OK",
+    "resultado_obtenido": "OK|OK",
+    "coincide": true,
+    "demuestra": "El analizador y validador de referencia acepta o rechaza ese certificado, con verificacion estricta de Ed25519.",
+    "no_demuestra": "No hay segunda implementacion. La comprobacion de fechas usa una hora que se pasa como parametro: el problema del reloj sigue abierto."
+   },
+   {
+    "id": "GF-02",
+    "objetivo": "Campo alterado",
+    "estado_inicial": "certificado de A",
+    "mensaje_o_ataque": "un bit de Not_Before cambiado",
+    "resultado_esperado": "C19 firma",
+    "resultado_obtenido": "C19 firma",
+    "coincide": true,
+    "demuestra": "El analizador y validador de referencia acepta o rechaza ese certificado, con verificacion estricta de Ed25519.",
+    "no_demuestra": "No hay segunda implementacion. La comprobacion de fechas usa una hora que se pasa como parametro: el problema del reloj sigue abierto."
+   },
+   {
+    "id": "GF-03",
+    "objetivo": "Emisor no confiable",
+    "estado_inicial": "CA ajena",
+    "mensaje_o_ataque": "certificado de A firmado por una CA que no esta en la cadena",
+    "resultado_esperado": "C20 emisor no encontrado",
+    "resultado_obtenido": "C20 emisor no encontrado",
+    "coincide": true,
+    "demuestra": "El analizador y validador de referencia acepta o rechaza ese certificado, con verificacion estricta de Ed25519.",
+    "no_demuestra": "No hay segunda implementacion. La comprobacion de fechas usa una hora que se pasa como parametro: el problema del reloj sigue abierto."
+   },
+   {
+    "id": "GF-04",
+    "objetivo": "Raiz autofirmada ajena",
+    "estado_inicial": "raiz que no esta en el almacen",
+    "mensaje_o_ataque": "cadena completa bajo otra raiz",
+    "resultado_esperado": "C18 raiz no confiable",
+    "resultado_obtenido": "C18 raiz no confiable",
+    "coincide": true,
+    "demuestra": "El analizador y validador de referencia acepta o rechaza ese certificado, con verificacion estricta de Ed25519.",
+    "no_demuestra": "No hay segunda implementacion. La comprobacion de fechas usa una hora que se pasa como parametro: el problema del reloj sigue abierto."
+   },
+   {
+    "id": "GF-05",
+    "objetivo": "Subject_ID que no corresponde a la clave",
+    "estado_inicial": "CA honesta engañada o maliciosa",
+    "mensaje_o_ataque": "Subject_ID de B con la clave de A",
+    "resultado_esperado": "C10 Subject_ID no es SHA3-256(PK_ID)",
+    "resultado_obtenido": "C10 Subject_ID no es SHA3-256(PK_ID)",
+    "coincide": true,
+    "demuestra": "El analizador y validador de referencia acepta o rechaza ese certificado, con verificacion estricta de Ed25519.",
+    "no_demuestra": "No hay segunda implementacion. La comprobacion de fechas usa una hora que se pasa como parametro: el problema del reloj sigue abierto."
+   },
+   {
+    "id": "GF-06",
+    "objetivo": "Caducado y aun no valido",
+    "estado_inicial": "certificado de A",
+    "mensaje_o_ataque": "ahora = Not_After + 1; ahora = Not_Before - 1",
+    "resultado_esperado": "C17 caducado|C16 aun no valido",
+    "resultado_obtenido": "C17 caducado|C16 aun no valido",
+    "coincide": true,
+    "demuestra": "El analizador y validador de referencia acepta o rechaza ese certificado, con verificacion estricta de Ed25519.",
+    "no_demuestra": "No hay segunda implementacion. La comprobacion de fechas usa una hora que se pasa como parametro: el problema del reloj sigue abierto."
+   },
+   {
+    "id": "GF-07",
+    "objetivo": "Extension critica desconocida",
+    "estado_inicial": "tipo 0x70 marcado como critico",
+    "mensaje_o_ataque": "ninguno",
+    "resultado_esperado": "C09 extension critica desconocida",
+    "resultado_obtenido": "C09 extension critica desconocida",
+    "coincide": true,
+    "demuestra": "El analizador y validador de referencia acepta o rechaza ese certificado, con verificacion estricta de Ed25519.",
+    "no_demuestra": "No hay segunda implementacion. La comprobacion de fechas usa una hora que se pasa como parametro: el problema del reloj sigue abierto."
+   },
+   {
+    "id": "GF-08",
+    "objetivo": "Extension no critica desconocida",
+    "estado_inicial": "tipo 0x70 no critico",
+    "mensaje_o_ataque": "ninguno",
+    "resultado_esperado": "OK",
+    "resultado_obtenido": "OK",
+    "coincide": true,
+    "demuestra": "El analizador y validador de referencia acepta o rechaza ese certificado, con verificacion estricta de Ed25519.",
+    "no_demuestra": "No hay segunda implementacion. La comprobacion de fechas usa una hora que se pasa como parametro: el problema del reloj sigue abierto."
+   },
+   {
+    "id": "GF-09",
+    "objetivo": "Extensiones desordenadas",
+    "estado_inicial": "tipo 4 antes que tipo 1",
+    "mensaje_o_ataque": "codificacion no canonica",
+    "resultado_esperado": "C07 extensiones no ordenadas o repetidas",
+    "resultado_obtenido": "C07 extensiones no ordenadas o repetidas",
+    "coincide": true,
+    "demuestra": "El analizador y validador de referencia acepta o rechaza ese certificado, con verificacion estricta de Ed25519.",
+    "no_demuestra": "No hay segunda implementacion. La comprobacion de fechas usa una hora que se pasa como parametro: el problema del reloj sigue abierto."
+   },
+   {
+    "id": "GF-10",
+    "objetivo": "Clave publica de orden pequeno",
+    "estado_inicial": "PK_ID = punto identidad",
+    "mensaje_o_ataque": "ninguno",
+    "resultado_esperado": "C11 PK_ID no valida",
+    "resultado_obtenido": "C11 PK_ID no valida",
+    "coincide": true,
+    "demuestra": "El analizador y validador de referencia acepta o rechaza ese certificado, con verificacion estricta de Ed25519.",
+    "no_demuestra": "No hay segunda implementacion. La comprobacion de fechas usa una hora que se pasa como parametro: el problema del reloj sigue abierto."
+   },
+   {
+    "id": "GF-11",
+    "objetivo": "Un switch emite certificados",
+    "estado_inicial": "A tiene un certificado de tipo 3",
+    "mensaje_o_ataque": "A firma un certificado para M",
+    "resultado_esperado": "C21 el emisor no es una CA",
+    "resultado_obtenido": "C21 el emisor no es una CA",
+    "coincide": true,
+    "demuestra": "El analizador y validador de referencia acepta o rechaza ese certificado, con verificacion estricta de Ed25519.",
+    "no_demuestra": "No hay segunda implementacion. La comprobacion de fechas usa una hora que se pasa como parametro: el problema del reloj sigue abierto."
+   },
+   {
+    "id": "GF-12",
+    "objetivo": "Truncado y byte sobrante",
+    "estado_inicial": "certificado de A",
+    "mensaje_o_ataque": "se quita el ultimo byte; se anade uno",
+    "resultado_esperado": "C01 longitud|C01 longitud",
+    "resultado_obtenido": "C01 longitud|C01 longitud",
+    "coincide": true,
+    "demuestra": "El analizador y validador de referencia acepta o rechaza ese certificado, con verificacion estricta de Ed25519.",
+    "no_demuestra": "No hay segunda implementacion. La comprobacion de fechas usa una hora que se pasa como parametro: el problema del reloj sigue abierto."
+   },
+   {
+    "id": "GF-13",
+    "objetivo": "Version y flags",
+    "estado_inicial": "certificado de A",
+    "mensaje_o_ataque": "Version = 2; Flags = 1",
+    "resultado_esperado": "C03 version|C05 flags reservados",
+    "resultado_obtenido": "C03 version|C05 flags reservados",
+    "coincide": true,
+    "demuestra": "El analizador y validador de referencia acepta o rechaza ese certificado, con verificacion estricta de Ed25519.",
+    "no_demuestra": "No hay segunda implementacion. La comprobacion de fechas usa una hora que se pasa como parametro: el problema del reloj sigue abierto."
+   },
+   {
+    "id": "GF-14",
+    "objetivo": "Certificado de switch sin PK_DH",
+    "estado_inicial": "tipo 3",
+    "mensaje_o_ataque": "PK_DH a cero",
+    "resultado_esperado": "C12 PK_DH ausente",
+    "resultado_obtenido": "C12 PK_DH ausente",
+    "coincide": true,
+    "demuestra": "El analizador y validador de referencia acepta o rechaza ese certificado, con verificacion estricta de Ed25519.",
+    "no_demuestra": "No hay segunda implementacion. La comprobacion de fechas usa una hora que se pasa como parametro: el problema del reloj sigue abierto."
+   },
+   {
+    "id": "GF-15",
+    "objetivo": "Cadena demasiado larga",
+    "estado_inicial": "raiz, intermedia, segunda intermedia, switch",
+    "mensaje_o_ataque": "ninguno",
+    "resultado_esperado": "C22 cadena demasiado larga",
+    "resultado_obtenido": "C22 cadena demasiado larga",
+    "coincide": true,
+    "demuestra": "El analizador y validador de referencia acepta o rechaza ese certificado, con verificacion estricta de Ed25519.",
+    "no_demuestra": "No hay segunda implementacion. La comprobacion de fechas usa una hora que se pasa como parametro: el problema del reloj sigue abierto. La extension Max_Path_Len se analiza pero NO se aplica: el limite es el fijo de 2 emisores."
+   },
+   {
+    "id": "GF-16",
+    "objetivo": "Firma sin etiqueta de dominio",
+    "estado_inicial": "CA que firma los bytes sin la etiqueta",
+    "mensaje_o_ataque": "ninguno",
+    "resultado_esperado": "C19 firma",
+    "resultado_obtenido": "C19 firma",
+    "coincide": true,
+    "demuestra": "El analizador y validador de referencia acepta o rechaza ese certificado, con verificacion estricta de Ed25519.",
+    "no_demuestra": "No hay segunda implementacion. La comprobacion de fechas usa una hora que se pasa como parametro: el problema del reloj sigue abierto."
+   }
+  ]
+ },
+ "GG_salto": {
+  "parametros": {
+   "cabecera_bytes": 12,
+   "tag_bytes": 16,
+   "limite_contador": "2^48",
+   "T_REKEY_s": 3600,
+   "T_OVERLAP_s": 2,
+   "fase_maxima": 254,
+   "ventana_anti_replay": 2048,
+   "dias_hasta_2_48_a_148_8_Mpps": 21.9
+  },
+  "vector": {
+   "entradas": {
+    "A_port": 1,
+    "B_port": 4,
+    "A_boot": 41,
+    "B_boot": 17,
+    "A_nonce": "101112131415161718191a1b1c1d1e1f",
+    "B_nonce": "303132333435363738393a3b3c3d3e3f",
+    "A_eph_priv": "808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f",
+    "B_eph_priv": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf"
+   },
+   "HELLO_I": "01040001c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e9220000000000000029101112131415161718191a1b1c1d1e1f493e82fc74464a59268817623d2053c5eb8e2cc4a988b4fee179ec6b010d531de0e2d16874b2e26da0e0cf7638eca9027e8f91d7bb40316cfb8f8449f755763b00000000",
+   "HELLO_R": "02040004c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf30000000000000011303132333435363738393a3b3c3d3e3f605a725d2a4adfeeb1a29e17edd621c1b7593ee8cdbc44ac6c4ab6e2f805d23cc253675fb29e13cba74ea33066cb3dada65db8ffe17f5714712489086e2e3a9300000000",
+   "TH": "9962a590fcb66c3e0d498a994e65b09da44dc758e2be35ac6d470ebcabc2c86c",
+   "AUTH_I": "633c7e669e77501ec4da24d4841d4ea6a38e0f0ed88fc4ff300582fa4d4499e64caa71adfce052983d77b34a5ca90c36c54f6cea8e3cbaa9a6876a7444cb9607",
+   "AUTH_R": "f096182097e0de722b968e368f45325673369f5d3cec4eedb58746abc56b4a207f7417a7be7bd081b411ac49243573b56683d55080fc01ec5f5d8de793d75105",
+   "dh": "c6dea8dd115ef27b7e0953539b2b19e59b7abf3ffd57985ec76de86ec31d1b42",
+   "PRK": "2dbe06b44f6f6dca036c7b8969f5ee013c4e0fc8e6abf56d34790ff672eaf34b",
+   "k_enc_i2r": "e13aef32f56a9784aac72a5acf69b3e209ab7feddac073453cec1ae5a0339769",
+   "k_enc_r2i": "e7dc7187c8249ad1f5d1a9fe1777bf8d658aeb214eb599e618708c46cee7c10c",
+   "k_conf": "2ac6c4b971231286aed0a247ca5fffb7e5b332f33a709028cd910968247e4fe9",
+   "k_tok_i2r": "eb4204de0a949317f7ac944b9a23f15ab6bcc330757e5ce36ebfd274605201c0",
+   "k_ack_i2r": "c576b1374c366c2922e925b3732719f52ae6d5399d36f4500fb5304c91ca7474",
+   "LSID": "61b0c19ca2b4ba4169de947a86758c66",
+   "k_enc_i2r_fase1": "22793fca2c736afb0ea746706ce1695bfdfcdad490237fecd8c9dc51a5cc64da",
+   "trama_fase0_ctr0": "100000110000000000000000a699f58c244d1aaccc094a77d00ec96d0c1a9cb5e5a5b2c379e5dc658ee52d5bba",
+   "trama_fase1_ctr0": "100100180000000000000000b49ac30181d341a5fed7929de53f190b6ab1f67ba8d740c756aef0bd7e9576abec98c980ca08946e"
+  },
+  "pruebas": [
+   {
+    "id": "GG-01",
+    "objetivo": "Handshake v2 completo",
+    "estado_inicial": "certificados validos de A y B",
+    "mensaje_o_ataque": "ninguno",
+    "resultado_esperado": "OK|OK",
+    "resultado_obtenido": "OK|OK",
+    "coincide": true,
+    "demuestra": "El receptor de referencia acepta la trama o devuelve ese codigo de error.",
+    "no_demuestra": "No hay segunda implementacion ni hardware. La ventana anti-replay es la de la ronda 2, no una version por palabras."
+   },
+   {
+    "id": "GG-02",
+    "objetivo": "Certificado distinto del comprometido",
+    "estado_inicial": "HELLO_R lleva el hash del certificado 1002",
+    "mensaje_o_ataque": "B presenta otro certificado valido suyo (serie 2002)",
+    "resultado_esperado": "L02 Cert_Hash no coincide con el certificado presentado",
+    "resultado_obtenido": "L02 Cert_Hash no coincide con el certificado presentado",
+    "coincide": true,
+    "demuestra": "El receptor de referencia acepta la trama o devuelve ese codigo de error.",
+    "no_demuestra": "No hay segunda implementacion ni hardware. La ventana anti-replay es la de la ronda 2, no una version por palabras."
+   },
+   {
+    "id": "GG-03",
+    "objetivo": "Identidad que no es la del certificado",
+    "estado_inicial": "HELLO declara el Switch_ID de B",
+    "mensaje_o_ataque": "se presenta el certificado de M",
+    "resultado_esperado": "L03 Switch_ID no coincide con el certificado",
+    "resultado_obtenido": "L03 Switch_ID no coincide con el certificado",
+    "coincide": true,
+    "demuestra": "El receptor de referencia acepta la trama o devuelve ese codigo de error.",
+    "no_demuestra": "No hay segunda implementacion ni hardware. La ventana anti-replay es la de la ronda 2, no una version por palabras."
+   },
+   {
+    "id": "GG-04",
+    "objetivo": "AUTH con el rol cambiado",
+    "estado_inicial": "AUTH_I valida",
+    "mensaje_o_ataque": "se presenta como AUTH_R de A",
+    "resultado_esperado": "L05 firma AUTH",
+    "resultado_obtenido": "L05 firma AUTH",
+    "coincide": true,
+    "demuestra": "El receptor de referencia acepta la trama o devuelve ese codigo de error.",
+    "no_demuestra": "No hay segunda implementacion ni hardware. La ventana anti-replay es la de la ronda 2, no una version por palabras."
+   },
+   {
+    "id": "GG-05",
+    "objetivo": "Certificado caducado en el handshake",
+    "estado_inicial": "certificado de B",
+    "mensaje_o_ataque": "ahora > Not_After",
+    "resultado_esperado": "certificado: C17 caducado",
+    "resultado_obtenido": "certificado: C17 caducado",
+    "coincide": true,
+    "demuestra": "El receptor de referencia acepta la trama o devuelve ese codigo de error.",
+    "no_demuestra": "No hay segunda implementacion ni hardware. La ventana anti-replay es la de la ronda 2, no una version por palabras."
+   },
+   {
+    "id": "GG-06",
+    "objetivo": "Trama valida",
+    "estado_inicial": "fase 0",
+    "mensaje_o_ataque": "contador 0",
+    "resultado_esperado": "OK",
+    "resultado_obtenido": "OK",
+    "coincide": true,
+    "demuestra": "El receptor de referencia acepta la trama o devuelve ese codigo de error.",
+    "no_demuestra": "No hay segunda implementacion ni hardware. La ventana anti-replay es la de la ronda 2, no una version por palabras."
+   },
+   {
+    "id": "GG-07",
+    "objetivo": "Duplicado",
+    "estado_inicial": "trama ya aceptada",
+    "mensaje_o_ataque": "se repite",
+    "resultado_esperado": "E_REPLAY_DUP",
+    "resultado_obtenido": "E_REPLAY_DUP",
+    "coincide": true,
+    "demuestra": "El receptor de referencia acepta la trama o devuelve ese codigo de error.",
+    "no_demuestra": "No hay segunda implementacion ni hardware. La ventana anti-replay es la de la ronda 2, no una version por palabras."
+   },
+   {
+    "id": "GG-08",
+    "objetivo": "Cabecera alterada campo a campo",
+    "estado_inicial": "trama valida con contador 7",
+    "mensaje_o_ataque": "tipo 0x10->0x11; fase 0->1; longitud +1; contador 7->6; un bit del tag",
+    "resultado_esperado": "E_TAG|E_TAG|E_LEN|E_TAG|E_TAG",
+    "resultado_obtenido": "E_TAG|E_TAG|E_LEN|E_TAG|E_TAG",
+    "coincide": true,
+    "demuestra": "Los 12 bytes de cabecera estan autenticados: cualquier cambio falla, por longitud o por tag.",
+    "no_demuestra": "No hay segunda implementacion ni hardware. La ventana anti-replay es la de la ronda 2, no una version por palabras."
+   },
+   {
+    "id": "GG-09",
+    "objetivo": "Tipo desconocido, truncada y con byte sobrante",
+    "estado_inicial": "trama valida",
+    "mensaje_o_ataque": "tipo 0x7F; sin el ultimo byte; con un byte mas",
+    "resultado_esperado": "E_TYPE|E_LEN|E_LEN",
+    "resultado_obtenido": "E_TYPE|E_LEN|E_LEN",
+    "coincide": true,
+    "demuestra": "El receptor de referencia acepta la trama o devuelve ese codigo de error.",
+    "no_demuestra": "No hay segunda implementacion ni hardware. La ventana anti-replay es la de la ronda 2, no una version por palabras."
+   },
+   {
+    "id": "GG-10",
+    "objetivo": "Clave de la otra direccion",
+    "estado_inicial": "receptor con la clave r2i",
+    "mensaje_o_ataque": "trama i2r",
+    "resultado_esperado": "E_TAG",
+    "resultado_obtenido": "E_TAG",
+    "coincide": true,
+    "demuestra": "El receptor de referencia acepta la trama o devuelve ese codigo de error.",
+    "no_demuestra": "No hay segunda implementacion ni hardware. La ventana anti-replay es la de la ronda 2, no una version por palabras."
+   },
+   {
+    "id": "GG-11",
+    "objetivo": "Fuera de la ventana",
+    "estado_inicial": "maximo aceptado 5000",
+    "mensaje_o_ataque": "llega el contador 100",
+    "resultado_esperado": "E_REPLAY_OLD",
+    "resultado_obtenido": "E_REPLAY_OLD",
+    "coincide": true,
+    "demuestra": "El receptor de referencia acepta la trama o devuelve ese codigo de error.",
+    "no_demuestra": "No hay segunda implementacion ni hardware. La ventana anti-replay es la de la ronda 2, no una version por palabras."
+   },
+   {
+    "id": "GG-12",
+    "objetivo": "Cambio de fase",
+    "estado_inicial": "fase 0",
+    "mensaje_o_ataque": "trama de fase 1 en t=10; trama de fase 0 en t=11; otra en t=13",
+    "resultado_esperado": "OK|OK|E_PHASE; fase actual 1",
+    "resultado_obtenido": "OK|OK|E_PHASE; fase actual 1",
+    "coincide": true,
+    "demuestra": "El receptor de referencia acepta la trama o devuelve ese codigo de error.",
+    "no_demuestra": "No hay segunda implementacion ni hardware. La ventana anti-replay es la de la ronda 2, no una version por palabras."
+   },
+   {
+    "id": "GG-13",
+    "objetivo": "Trama falsa con la fase siguiente",
+    "estado_inicial": "fase 0",
+    "mensaje_o_ataque": "fase 1 con tag invalido",
+    "resultado_esperado": "E_TAG; fase actual 0",
+    "resultado_obtenido": "E_TAG; fase actual 0",
+    "coincide": true,
+    "demuestra": "Una trama no autenticada no hace avanzar la fase ni borra claves.",
+    "no_demuestra": "No hay segunda implementacion ni hardware. La ventana anti-replay es la de la ronda 2, no una version por palabras."
+   },
+   {
+    "id": "GG-14",
+    "objetivo": "Salto de dos fases",
+    "estado_inicial": "fase 0",
+    "mensaje_o_ataque": "trama de fase 2",
+    "resultado_esperado": "E_PHASE",
+    "resultado_obtenido": "E_PHASE",
+    "coincide": true,
+    "demuestra": "El receptor de referencia acepta la trama o devuelve ese codigo de error.",
+    "no_demuestra": "No hay segunda implementacion ni hardware. La ventana anti-replay es la de la ronda 2, no una version por palabras."
+   },
+   {
+    "id": "GG-15",
+    "objetivo": "Limite del contador",
+    "estado_inicial": "fase 0",
+    "mensaje_o_ataque": "contador = 2^48",
+    "resultado_esperado": "E_COUNTER_LIMIT",
+    "resultado_obtenido": "E_COUNTER_LIMIT",
+    "coincide": true,
+    "demuestra": "El receptor de referencia acepta la trama o devuelve ese codigo de error.",
+    "no_demuestra": "No hay segunda implementacion ni hardware. La ventana anti-replay es la de la ronda 2, no una version por palabras."
+   },
+   {
+    "id": "GG-16",
+    "objetivo": "Trama de una sesion anterior",
+    "estado_inicial": "A reinicio: Boot_Counter 42, misma aleatoriedad",
+    "mensaje_o_ataque": "llega una trama de la sesion del arranque 41",
+    "resultado_esperado": "E_TAG; identificadores de sesion distintos: True",
+    "resultado_obtenido": "E_TAG; identificadores de sesion distintos: True",
+    "coincide": true,
+    "demuestra": "El receptor de referencia acepta la trama o devuelve ese codigo de error.",
+    "no_demuestra": "No hay segunda implementacion ni hardware. La ventana anti-replay es la de la ronda 2, no una version por palabras."
+   },
+   {
+    "id": "GG-17",
+    "objetivo": "Carga vacia",
+    "estado_inicial": "fase 0",
+    "mensaje_o_ataque": "trama de control sin datos",
+    "resultado_esperado": "OK; longitud 28",
+    "resultado_obtenido": "OK; longitud 28",
+    "coincide": true,
+    "demuestra": "El receptor de referencia acepta la trama o devuelve ese codigo de error.",
+    "no_demuestra": "No hay segunda implementacion ni hardware. La ventana anti-replay es la de la ronda 2, no una version por palabras."
+   },
+   {
+    "id": "GG-18",
+    "objetivo": "Ambos extremos derivan lo mismo",
+    "estado_inicial": "calculo del respondedor",
+    "mensaje_o_ataque": "ninguno",
+    "resultado_esperado": "mismo dh: True; longitudes HELLO 128, TH 32, LSID 16",
+    "resultado_obtenido": "mismo dh: True; longitudes HELLO 128, TH 32, LSID 16",
+    "coincide": true,
+    "demuestra": "El receptor de referencia acepta la trama o devuelve ese codigo de error.",
+    "no_demuestra": "No hay segunda implementacion ni hardware. La ventana anti-replay es la de la ronda 2, no una version por palabras."
+   }
+  ]
+ },
+ "resumen": {
+  "pruebas_r5": 87,
+  "coinciden_con_lo_esperado": 87,
+  "por_grupo": {
+   "GA_anclas": "6/6",
+   "GB_testigos": "15/15",
+   "GC_entropia": "11/11",
+   "GD_frescura_por_salto": "9/9",
+   "GE_semilla": "12/12",
+   "GF_cert": "16/16",
+   "GG_salto": "18/18"
+  },
+  "aviso": "'Coincide' = el resultado es el que la especificacion predice, incluidos los casos en que predice que el ataque FUNCIONA.",
+  "resultados_anteriores": {
+   "ronda_4": {
+    "pruebas": 80,
+    "coinciden_con_lo_esperado": 80,
+    "por_grupo": {
+     "G1_entropia": "14/14",
+     "G4_estado": "17/17",
+     "G2_distance_bounding": "9/9",
+     "G3_frescura": "14/14",
+     "G5_sondas_contabilidad": "14/14",
+     "G6_identificadores": "8/8",
+     "G8_revision": "4/4"
+    },
+    "aviso": "'Coincide' significa que el resultado es el que la especificacion predice, incluidos los casos en que predice que el ataque FUNCIONA (riesgos abiertos)."
+   },
+   "nota": "kkuet_vectors_r4.json se conserva sin cambios; este script reejecuta la ronda 4 al importarla."
+  },
+  "historial_de_fallos_en_la_primera_ejecucion": [
+   "R4 G1-04: prevision erronea (cayo por RCT, no por APT); se anadio G1-04b",
+   "R4 G4-11: prevision erronea (PROVISIONAL, no CONFIRMADO, con n=3); se anadio G4-11b",
+   "R4 G3-01/02/09: metrica esperada mal calculada",
+   "R5 GB-11: prevision erronea; no previ que un testigo honesto que pierde su flash queda marcado como inconsistente por su propio recibo",
+   "R5 GD-01/03/04/05/08/09: ERROR DE CODIGO en la referencia (desplazamiento del firmante 90..121 en lugar de 58..89 al verificar la declaracion); 6 pruebas daban R21; corregido"
+  ],
+  "pruebas_r4_sustituidas": [
+   "G1-11 (DEGRADED sin plazo): sustituida por GC-02 a GC-04",
+   "G4-01 a G4-13 (testigos con ACK sin firma): sustituidas por GB-01 a GB-15",
+   "G3-01 a G3-10 (desafio solo al penultimo firmante): ampliadas por GD-01 a GD-09"
+  ]
+ }
+}

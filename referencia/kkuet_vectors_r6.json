@@ -1,0 +1,819 @@
+{
+ "T_reloj": {
+  "parametros": {
+   "SKEW_s": 300,
+   "T_SYNC_MAX_s": 86400,
+   "FLOOR_MARGIN_s": 300,
+   "quorum_de_hora": "2f+1 declaraciones; se toma la (f+1)-esima menor",
+   "hora_real": 1831161600,
+   "not_after": 1830297600,
+   "rtc_atrasado": 1800000000
+  },
+  "vector": {
+   "declaracion_de_hora_de_B": "4b4b5545542d54494d452d7631000000c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922000102030405060708090a0b0c0d0e0f000000006d254f00540d4fe69fbd836bac6d9bad422fec5527e65f7d366eca7a73d881c849b3ac3244486ea20e57aef790d9224281308523c292f73957616352ef16338120613404",
+   "len_declaracion": 168
+  },
+  "pruebas": [
+   {
+    "id": "T-01",
+    "objetivo": "Reproducir el problema",
+    "estado_inicial": "certificado caducado hace 10 dias; el reloj local va 2 anos atrasado",
+    "mensaje_o_ataque": "validador de la ronda 5 con la hora local",
+    "resultado_esperado": "OK",
+    "resultado_obtenido": "OK",
+    "coincide": true,
+    "demuestra": "PROBLEMA REPRODUCIDO: con el reloj atrasado, la ronda 5 acepta un certificado caducado.",
+    "no_demuestra": "No hay reloj fisico ni deriva real. La hora 'real' es un entero del guion de prueba."
+   },
+   {
+    "id": "T-02",
+    "objetivo": "Nodo aislado con reloj atrasado",
+    "estado_inicial": "sin testigos; cota inferior < Not_After",
+    "mensaje_o_ataque": "mismo certificado con las reglas nuevas",
+    "resultado_esperado": "OK",
+    "resultado_obtenido": "OK",
+    "coincide": true,
+    "demuestra": "RIESGO ABIERTO: sin ninguna fuente de hora autenticada, un nodo no puede saber que el certificado caduco.",
+    "no_demuestra": "No hay reloj fisico ni deriva real. La hora 'real' es un entero del guion de prueba."
+   },
+   {
+    "id": "T-03",
+    "objetivo": "Hora por quorum",
+    "estado_inicial": "4 testigos honestos declaran la hora real",
+    "mensaje_o_ataque": "mismo certificado",
+    "resultado_esperado": "SYNCED|C17 caducado (cota inferior)",
+    "resultado_obtenido": "SYNCED|C17 caducado (cota inferior)",
+    "coincide": true,
+    "demuestra": "La politica de referencia da ese veredicto con relojes simulados y firmas reales.",
+    "no_demuestra": "No hay reloj fisico ni deriva real. La hora 'real' es un entero del guion de prueba."
+   },
+   {
+    "id": "T-04",
+    "objetivo": "Un testigo miente hacia el pasado",
+    "estado_inicial": "B declara la hora atrasada; C, D y E la real",
+    "mensaje_o_ataque": "mismo certificado",
+    "resultado_esperado": "SYNCED|C17 caducado (cota inferior)",
+    "resultado_obtenido": "SYNCED|C17 caducado (cota inferior)",
+    "coincide": true,
+    "demuestra": "La politica de referencia da ese veredicto con relojes simulados y firmas reales.",
+    "no_demuestra": "No hay reloj fisico ni deriva real. La hora 'real' es un entero del guion de prueba."
+   },
+   {
+    "id": "T-05",
+    "objetivo": "Un testigo miente hacia el futuro",
+    "estado_inicial": "E declara 10 anos de adelanto",
+    "mensaje_o_ataque": "certificado valido durante 5 anos mas",
+    "resultado_esperado": "SYNCED|OK; hora estimada = real + 1: True",
+    "resultado_obtenido": "SYNCED|OK; hora estimada = real + 1: True",
+    "coincide": true,
+    "demuestra": "Un solo testigo no puede adelantar ni atrasar la hora: la (f+1)-esima menor queda entre dos valores honestos.",
+    "no_demuestra": "No hay reloj fisico ni deriva real. La hora 'real' es un entero del guion de prueba."
+   },
+   {
+    "id": "T-06",
+    "objetivo": "Dos testigos mienten",
+    "estado_inicial": "B y C declaran la hora atrasada (mas de f)",
+    "mensaje_o_ataque": "certificado caducado",
+    "resultado_esperado": "SYNCED|OK",
+    "resultado_obtenido": "SYNCED|OK",
+    "coincide": true,
+    "demuestra": "RIESGO ABIERTO: fuera del modelo (2 bizantinos con f=1) la hora queda envenenada y el caducado se acepta.",
+    "no_demuestra": "No hay reloj fisico ni deriva real. La hora 'real' es un entero del guion de prueba."
+   },
+   {
+    "id": "T-07",
+    "objetivo": "Declaraciones insuficientes",
+    "estado_inicial": "solo responden 2 testigos",
+    "mensaje_o_ataque": "ninguno",
+    "resultado_esperado": "insuficiente: 2 de 3 declaraciones; estado UNSYNCED",
+    "resultado_obtenido": "insuficiente: 2 de 3 declaraciones; estado UNSYNCED",
+    "coincide": true,
+    "demuestra": "La politica de referencia da ese veredicto con relojes simulados y firmas reales.",
+    "no_demuestra": "No hay reloj fisico ni deriva real. La hora 'real' es un entero del guion de prueba."
+   },
+   {
+    "id": "T-08",
+    "objetivo": "La fecha de emision de una lista de revocacion sube la cota",
+    "estado_inicial": "nodo aislado, reloj atrasado, sin testigos",
+    "mensaje_o_ataque": "le llega una SRL firmada por la CA con fecha real",
+    "resultado_esperado": "OK|C17 caducado (cota inferior)",
+    "resultado_obtenido": "OK|C17 caducado (cota inferior)",
+    "coincide": true,
+    "demuestra": "Un objeto firmado por la CA con su fecha de emision prueba que la hora real es al menos esa.",
+    "no_demuestra": "No hay reloj fisico ni deriva real. La hora 'real' es un entero del guion de prueba."
+   },
+   {
+    "id": "T-09",
+    "objetivo": "Reloj local adelantado a mano",
+    "estado_inicial": "RTC 5 anos en el futuro; certificado valido",
+    "mensaje_o_ataque": "validacion; despues llega hora por quorum",
+    "resultado_esperado": "C17 caducado|cota sin cambios: True|OK",
+    "resultado_obtenido": "C17 caducado|cota sin cambios: True|OK",
+    "coincide": true,
+    "demuestra": "Un RTC adelantado solo causa denegacion temporal: no se persiste y el quorum lo corrige.",
+    "no_demuestra": "No hay reloj fisico ni deriva real. La hora 'real' es un entero del guion de prueba."
+   },
+   {
+    "id": "T-10",
+    "objetivo": "La cota nunca baja",
+    "estado_inicial": "cota = t0",
+    "mensaje_o_ataque": "el quorum declara t0 - 5000",
+    "resultado_esperado": "cota = t0: True; hora = t0: True",
+    "resultado_obtenido": "cota = t0: True; hora = t0: True",
+    "coincide": true,
+    "demuestra": "La politica de referencia da ese veredicto con relojes simulados y firmas reales.",
+    "no_demuestra": "No hay reloj fisico ni deriva real. La hora 'real' es un entero del guion de prueba."
+   },
+   {
+    "id": "T-11",
+    "objetivo": "Declaraciones de hora invalidas",
+    "estado_inicial": "firmada por quien no es testigo; otro nonce; otro solicitante; firma rota",
+    "mensaje_o_ataque": "ninguno",
+    "resultado_esperado": "aceptadas: 0 de 4",
+    "resultado_obtenido": "aceptadas: 0 de 4",
+    "coincide": true,
+    "demuestra": "La politica de referencia da ese veredicto con relojes simulados y firmas reales.",
+    "no_demuestra": "No hay reloj fisico ni deriva real. La hora 'real' es un entero del guion de prueba."
+   },
+   {
+    "id": "T-12",
+    "objetivo": "Caducidad de la sincronizacion",
+    "estado_inicial": "SYNCED",
+    "mensaje_o_ataque": "pasan 24 h sin nuevo quorum; un segundo mas",
+    "resultado_esperado": "SYNCED|HOLDOVER; la hora sigue avanzando: True",
+    "resultado_obtenido": "SYNCED|HOLDOVER; la hora sigue avanzando: True",
+    "coincide": true,
+    "demuestra": "La politica de referencia da ese veredicto con relojes simulados y firmas reales.",
+    "no_demuestra": "No hay reloj fisico ni deriva real. La hora 'real' es un entero del guion de prueba."
+   },
+   {
+    "id": "T-13",
+    "objetivo": "Not_Before no es fuente de hora",
+    "estado_inicial": "certificado valido",
+    "mensaje_o_ataque": "se valida un certificado; la cota no debe moverse",
+    "resultado_esperado": "OK; cota sin cambios: True",
+    "resultado_obtenido": "OK; cota sin cambios: True",
+    "coincide": true,
+    "demuestra": "Solo las SRL y el quorum mueven la cota. Rectifica la auditoria inicial, donde propuse usar Not_Before: una CA puede emitir certificados posfechados.",
+    "no_demuestra": "No hay reloj fisico ni deriva real. La hora 'real' es un entero del guion de prueba."
+   }
+  ]
+ },
+ "S_revocacion": {
+  "parametros": {
+   "SRL_GRACE_s": 86400,
+   "modo": "estricto: sin lista vigente del emisor no se valida"
+  },
+  "vector": {
+   "srl_intermedia_n1_vacia": "4b4b5231010000006b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c40000000000000001000000006b49ce18000000006d3fad0000000000d884d0eb680f9b95129a69dec5538661d505c4f16f71a6d1b63416f9bc60d13d5ef5eb87a9448b8db0ae73e7f5277e2f5142e402bce6e6a02c39aa302051b808",
+   "srl_raiz_n1_vacia": "4b4b523101000000e03c6f6bd15e4e2317d6124fe2f4efdbe0a8bb903cd6014041e2ef9bf06141a40000000000000001000000006b49ce18000000006d3fad000000000020a6eeed1647e011c0483739b78eea7e42af611061b577a6806fe550119f022e091a60a56f67d7b79bbb2706893b9e3408f014d6cee8225070fe00d81984ab0d",
+   "srl_intermedia_n5_revoca_B": "4b4b5231010000006b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c40000000000000005000000006b49d19c000000006d3fad000000000200000000000007d2000000000000270f03c0d2256476c8e18705e2035b44a6557f64619a5f8eef8361ffd84f73bc92b35a833021cc148c7c5172ef13b3593890b6dea0e1d19fbc5712dfc0e60338ab0f",
+   "len_srl_vacia": 132,
+   "len_srl_2_series": 148
+  },
+  "pruebas": [
+   {
+    "id": "S-01",
+    "objetivo": "Reproducir el problema",
+    "estado_inicial": "el certificado de B ha sido revocado por la CA",
+    "mensaje_o_ataque": "validador de la ronda 5",
+    "resultado_esperado": "OK",
+    "resultado_obtenido": "OK",
+    "coincide": true,
+    "demuestra": "PROBLEMA REPRODUCIDO: la ronda 5 no tiene revocacion y acepta el certificado.",
+    "no_demuestra": "No hay distribucion real por la red ni persistencia real del almacen."
+   },
+   {
+    "id": "S-02",
+    "objetivo": "Lista valida",
+    "estado_inicial": "almacen con la lista 1",
+    "mensaje_o_ataque": "llega la lista 5, que revoca la serie 2002",
+    "resultado_esperado": "OK|C23 revocado|OK",
+    "resultado_obtenido": "OK|C23 revocado|OK",
+    "coincide": true,
+    "demuestra": "El analizador y el almacen de referencia aceptan o rechazan asi, con firmas reales y verificacion estricta.",
+    "no_demuestra": "No hay distribucion real por la red ni persistencia real del almacen."
+   },
+   {
+    "id": "S-03",
+    "objetivo": "Cambio critico",
+    "estado_inicial": "politica de anclas de la ronda 5",
+    "mensaje_o_ataque": "la misma aceptacion",
+    "resultado_esperado": "anclas nuevas: 1",
+    "resultado_obtenido": "anclas nuevas: 1",
+    "coincide": true,
+    "demuestra": "El analizador y el almacen de referencia aceptan o rechazan asi, con firmas reales y verificacion estricta.",
+    "no_demuestra": "El ancla es un contador simulado. Han pasado 700 s desde la carga inicial, mas que el intervalo minimo de 10 min."
+   },
+   {
+    "id": "S-04",
+    "objetivo": "Rollback de la lista",
+    "estado_inicial": "almacen con la lista 5",
+    "mensaje_o_ataque": "un vecino entrega la lista 4, sin revocaciones",
+    "resultado_esperado": "S05 numero no creciente",
+    "resultado_obtenido": "S05 numero no creciente",
+    "coincide": true,
+    "demuestra": "El analizador y el almacen de referencia aceptan o rechazan asi, con firmas reales y verificacion estricta.",
+    "no_demuestra": "No hay distribucion real por la red ni persistencia real del almacen."
+   },
+   {
+    "id": "S-05",
+    "objetivo": "Lista alterada o de otro firmante",
+    "estado_inicial": "lista 5",
+    "mensaje_o_ataque": "un bit cambiado; firmada por una CA ajena con el identificador de la intermedia",
+    "resultado_esperado": "S03 firma|S03 firma",
+    "resultado_obtenido": "S03 firma|S03 firma",
+    "coincide": true,
+    "demuestra": "El analizador y el almacen de referencia aceptan o rechazan asi, con firmas reales y verificacion estricta.",
+    "no_demuestra": "No hay distribucion real por la red ni persistencia real del almacen."
+   },
+   {
+    "id": "S-06",
+    "objetivo": "Codificacion no canonica",
+    "estado_inicial": "series",
+    "mensaje_o_ataque": "desordenadas; repetidas; con un byte sobrante",
+    "resultado_esperado": "S02 series no ordenadas o repetidas|S02 series no ordenadas o repetidas|S01 formato",
+    "resultado_obtenido": "S02 series no ordenadas o repetidas|S02 series no ordenadas o repetidas|S01 formato",
+    "coincide": true,
+    "demuestra": "El analizador y el almacen de referencia aceptan o rechazan asi, con firmas reales y verificacion estricta.",
+    "no_demuestra": "No hay distribucion real por la red ni persistencia real del almacen."
+   },
+   {
+    "id": "S-07",
+    "objetivo": "Sin lista del emisor",
+    "estado_inicial": "almacen sin lista de la intermedia",
+    "mensaje_o_ataque": "handshake",
+    "resultado_esperado": "C24 sin lista de revocacion vigente del emisor (sin lista)",
+    "resultado_obtenido": "C24 sin lista de revocacion vigente del emisor (sin lista)",
+    "coincide": true,
+    "demuestra": "El analizador y el almacen de referencia aceptan o rechazan asi, con firmas reales y verificacion estricta.",
+    "no_demuestra": "No hay distribucion real por la red ni persistencia real del almacen."
+   },
+   {
+    "id": "S-08",
+    "objetivo": "Lista caducada",
+    "estado_inicial": "Next_Update superado",
+    "mensaje_o_ataque": "justo en el limite de la gracia de 24 h; un segundo despues",
+    "resultado_esperado": "OK|C24 sin lista de revocacion vigente del emisor (caducada)",
+    "resultado_obtenido": "OK|C24 sin lista de revocacion vigente del emisor (caducada)",
+    "coincide": true,
+    "demuestra": "Decision de diseno: tras la gracia no se aceptan handshakes nuevos. En una particion larga los enlaces dejan de poder renovarse.",
+    "no_demuestra": "No hay distribucion real por la red ni persistencia real del almacen."
+   },
+   {
+    "id": "S-09",
+    "objetivo": "CA intermedia revocada",
+    "estado_inicial": "la raiz revoca la serie 2 (la intermedia)",
+    "mensaje_o_ataque": "certificado de A",
+    "resultado_esperado": "C23 emisor revocado",
+    "resultado_obtenido": "C23 emisor revocado",
+    "coincide": true,
+    "demuestra": "El analizador y el almacen de referencia aceptan o rechazan asi, con firmas reales y verificacion estricta.",
+    "no_demuestra": "No hay distribucion real por la red ni persistencia real del almacen."
+   },
+   {
+    "id": "S-10",
+    "objetivo": "Dos listas con el mismo numero",
+    "estado_inicial": "almacen con la lista 5",
+    "mensaje_o_ataque": "otra lista 5 con contenido distinto",
+    "resultado_esperado": "S06 EQUIVOCACION de la CA",
+    "resultado_obtenido": "S06 EQUIVOCACION de la CA",
+    "coincide": true,
+    "demuestra": "El analizador y el almacen de referencia aceptan o rechazan asi, con firmas reales y verificacion estricta.",
+    "no_demuestra": "No hay distribucion real por la red ni persistencia real del almacen."
+   },
+   {
+    "id": "S-11",
+    "objetivo": "Lista fechada en el futuro",
+    "estado_inicial": "nodo sincronizado",
+    "mensaje_o_ataque": "lista con fecha de emision 1 ano por delante",
+    "resultado_esperado": "S07 emitida en el futuro; cota sin cambios: True",
+    "resultado_obtenido": "S07 emitida en el futuro; cota sin cambios: True",
+    "coincide": true,
+    "demuestra": "El analizador y el almacen de referencia aceptan o rechazan asi, con firmas reales y verificacion estricta.",
+    "no_demuestra": "No hay distribucion real por la red ni persistencia real del almacen."
+   },
+   {
+    "id": "S-12",
+    "objetivo": "Anuncio de ruta con un firmante revocado",
+    "estado_inicial": "cadena A-B-C; B revocado",
+    "mensaje_o_ataque": "C recibe el anuncio",
+    "resultado_esperado": "R8 firmante B: C23 revocado",
+    "resultado_obtenido": "R8 firmante B: C23 revocado",
+    "coincide": true,
+    "demuestra": "El analizador y el almacen de referencia aceptan o rechazan asi, con firmas reales y verificacion estricta.",
+    "no_demuestra": "No hay distribucion real por la red ni persistencia real del almacen."
+   }
+  ]
+ },
+ "N_vecinos": {
+  "topologia_autorizada": {
+   "A": [
+    "B"
+   ],
+   "B": [
+    "A",
+    "C"
+   ],
+   "C": [
+    "B",
+    "D",
+    "E"
+   ],
+   "D": [
+    "C"
+   ],
+   "E": [
+    "C"
+   ],
+   "M": []
+  },
+  "vector": {
+   "cert_A_con_lista": "4b4b43310103000000000000000007d16b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922bc7cbcb5636375fa1d82434d466724d92377f53b980695dd49d26d0ce12205a57d54ecebbce431e705442ce490b7e38ddb3e824d731f0688d0a354ef7ab2106f000000006b36ec80000000006d182000002401000020c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3f4bb64dd0dba36f7aef7e44651a2749e13cbe06839e0fc6ded644ecff0b2319a7637089384690d26faab51566f657b08a76b93ee2fb020c3008f5293a9b34c00",
+   "len_cert_A": 262
+  },
+  "pruebas": [
+   {
+    "id": "N-01",
+    "objetivo": "Reproducir el problema",
+    "estado_inicial": "D y E coludidos, sin enlace autorizado entre ellos, declaran un enlace de coste 1",
+    "mensaje_o_ataque": "C recibe el anuncio con las reglas de la ronda 5",
+    "resultado_esperado": "aceptado, metrica=101",
+    "resultado_obtenido": "aceptado, metrica=101",
+    "coincide": true,
+    "demuestra": "PROBLEMA REPRODUCIDO: sin autorizacion de vecinos, el enlace inventado se acepta.",
+    "no_demuestra": "No dice nada sobre el proceso de emision de la CA, que es quien decide las listas."
+   },
+   {
+    "id": "N-02",
+    "objetivo": "El mismo anuncio con R22",
+    "estado_inicial": "los certificados de D y E no se nombran mutuamente",
+    "mensaje_o_ataque": "C aplica R22",
+    "resultado_esperado": "R22 adyacencia no autorizada: D-E",
+    "resultado_obtenido": "R22 adyacencia no autorizada: D-E",
+    "coincide": true,
+    "demuestra": "Las reglas L07 y R22 de referencia dan ese veredicto sobre certificados y anuncios firmados reales.",
+    "no_demuestra": "No dice nada sobre el proceso de emision de la CA, que es quien decide las listas."
+   },
+   {
+    "id": "N-03",
+    "objetivo": "Cadena legitima",
+    "estado_inicial": "A-B-C con adyacencias autorizadas",
+    "mensaje_o_ataque": "C aplica R22",
+    "resultado_esperado": "OK",
+    "resultado_obtenido": "OK",
+    "coincide": true,
+    "demuestra": "Las reglas L07 y R22 de referencia dan ese veredicto sobre certificados y anuncios firmados reales.",
+    "no_demuestra": "No dice nada sobre el proceso de emision de la CA, que es quien decide las listas."
+   },
+   {
+    "id": "N-04",
+    "objetivo": "Vecinos autorizados que mienten sobre el coste",
+    "estado_inicial": "A y B coludidos, con enlace autorizado, declaran coste 1",
+    "mensaje_o_ataque": "C aplica R22",
+    "resultado_esperado": "OK",
+    "resultado_obtenido": "OK",
+    "coincide": true,
+    "demuestra": "RIESGO ABIERTO: la lista limita QUE enlaces pueden declararse, no lo que se dice de ellos.",
+    "no_demuestra": "No dice nada sobre el proceso de emision de la CA, que es quien decide las listas."
+   },
+   {
+    "id": "N-05",
+    "objetivo": "Handshake entre vecinos autorizados y no autorizados",
+    "estado_inicial": "certificados con lista",
+    "mensaje_o_ataque": "A con B; A con C; A con M",
+    "resultado_esperado": "OK|L07 vecino no autorizado|L07 vecino no autorizado",
+    "resultado_obtenido": "OK|L07 vecino no autorizado|L07 vecino no autorizado",
+    "coincide": true,
+    "demuestra": "Las reglas L07 y R22 de referencia dan ese veredicto sobre certificados y anuncios firmados reales.",
+    "no_demuestra": "No dice nada sobre el proceso de emision de la CA, que es quien decide las listas."
+   },
+   {
+    "id": "N-06",
+    "objetivo": "Autorizacion unilateral",
+    "estado_inicial": "el certificado de A nombra a C; el de C no nombra a A",
+    "mensaje_o_ataque": "handshake A-C",
+    "resultado_esperado": "L07 vecino no autorizado",
+    "resultado_obtenido": "L07 vecino no autorizado",
+    "coincide": true,
+    "demuestra": "Las reglas L07 y R22 de referencia dan ese veredicto sobre certificados y anuncios firmados reales.",
+    "no_demuestra": "No dice nada sobre el proceso de emision de la CA, que es quien decide las listas."
+   },
+   {
+    "id": "N-07",
+    "objetivo": "Certificado sin lista en modo estricto",
+    "estado_inicial": "B presenta un certificado sin la extension",
+    "mensaje_o_ataque": "handshake A-B",
+    "resultado_esperado": "L07 certificado sin lista de vecinos",
+    "resultado_obtenido": "L07 certificado sin lista de vecinos",
+    "coincide": true,
+    "demuestra": "Las reglas L07 y R22 de referencia dan ese veredicto sobre certificados y anuncios firmados reales.",
+    "no_demuestra": "No dice nada sobre el proceso de emision de la CA, que es quien decide las listas."
+   }
+  ]
+ },
+ "I_integracion": {
+  "registros_previos": {
+   "0x01": "HELLO_I (128)",
+   "0x02": "HELLO_R (128)",
+   "0x03": "CERT_CHAIN: N (1) y N x [longitud (2) || certificado], propio primero",
+   "0x04": "AUTH (64)",
+   "0x05": "CONFIRM (32)"
+  },
+  "formato_registro": "Tipo (1) || Longitud (2, big-endian) || Cuerpo",
+  "mensajes_de_control": {
+   "0x20": "TIME_REQ: Nonce (16)",
+   "0x21": "TIME_RESP: declaracion de hora (168)",
+   "0x30": "SRL_ADVERT: Issuer_Key_ID (32) || SRL_Number (8)",
+   "0x31": "SRL_REQ: Issuer_Key_ID (32)",
+   "0x32": "SRL_DATA: lista completa",
+   "0x40": "ROUTE_UPDATE: anuncio v3",
+   "0x41": "ROUTE_RESULT: codigo (1) || metrica (2)",
+   "0x50": "CKPT: checkpoint (124) || firma (64) || n (1) || f (1) || n x Witness_ID (32)",
+   "0x51": "RECEIPT: recibo (237)"
+  },
+  "formato_control": "cuerpo de una trama 0x11: Tipo de mensaje (1) || Cuerpo; un mensaje por trama",
+  "pruebas": [
+   {
+    "id": "I-01",
+    "objetivo": "Handshake v2 completo con CONFIRM",
+    "estado_inicial": "A y B con certificados con lista, SRL vigentes",
+    "mensaje_o_ataque": "ninguno",
+    "resultado_esperado": "OK; mismo LSID: True; claves cruzadas iguales: True",
+    "resultado_obtenido": "OK; mismo LSID: True; claves cruzadas iguales: True",
+    "coincide": true,
+    "demuestra": "Dos instancias de la referencia Python completan (o rechazan) el intercambio byte a byte, con criptografia real.",
+    "no_demuestra": "Es la misma implementacion en ambos lados: no dice nada sobre interoperabilidad."
+   },
+   {
+    "id": "I-02",
+    "objetivo": "CONFIRM alterado",
+    "estado_inicial": "handshake en curso",
+    "mensaje_o_ataque": "un bit del CONFIRM del iniciador",
+    "resultado_esperado": "B rechaza: L06 CONFIRM",
+    "resultado_obtenido": "B rechaza: L06 CONFIRM",
+    "coincide": true,
+    "demuestra": "Dos instancias de la referencia Python completan (o rechazan) el intercambio byte a byte, con criptografia real.",
+    "no_demuestra": "Es la misma implementacion en ambos lados: no dice nada sobre interoperabilidad."
+   },
+   {
+    "id": "I-03",
+    "objetivo": "K-HELLO con version o reserva incorrectas",
+    "estado_inicial": "handshake en curso",
+    "mensaje_o_ataque": "version 3; byte reservado a 1",
+    "resultado_esperado": "B rechaza: L04 version|B rechaza: L04 campo reservado",
+    "resultado_obtenido": "B rechaza: L04 version|B rechaza: L04 campo reservado",
+    "coincide": true,
+    "demuestra": "Dos instancias de la referencia Python completan (o rechazan) el intercambio byte a byte, con criptografia real.",
+    "no_demuestra": "Es la misma implementacion en ambos lados: no dice nada sobre interoperabilidad."
+   },
+   {
+    "id": "I-04",
+    "objetivo": "Registro previo mal formado",
+    "estado_inicial": "handshake en curso",
+    "mensaje_o_ataque": "longitud declarada distinta de la real en CERT_CHAIN",
+    "resultado_esperado": "B rechaza: L01 registro de certificados",
+    "resultado_obtenido": "B rechaza: L01 registro de certificados",
+    "coincide": true,
+    "demuestra": "Dos instancias de la referencia Python completan (o rechazan) el intercambio byte a byte, con criptografia real.",
+    "no_demuestra": "Es la misma implementacion en ambos lados: no dice nada sobre interoperabilidad."
+   },
+   {
+    "id": "I-05",
+    "objetivo": "Par revocado antes del handshake",
+    "estado_inicial": "B tiene la lista 5, que revoca... a B; A tiene la lista 5",
+    "mensaje_o_ataque": "handshake",
+    "resultado_esperado": "A rechaza: certificado: C23 revocado",
+    "resultado_obtenido": "A rechaza: certificado: C23 revocado",
+    "coincide": true,
+    "demuestra": "Dos instancias de la referencia Python completan (o rechazan) el intercambio byte a byte, con criptografia real.",
+    "no_demuestra": "Es la misma implementacion en ambos lados: no dice nada sobre interoperabilidad."
+   },
+   {
+    "id": "I-06",
+    "objetivo": "Vecino no autorizado",
+    "estado_inicial": "M con certificado valido y lista vacia",
+    "mensaje_o_ataque": "M inicia un handshake con B",
+    "resultado_esperado": "B rechaza: L07 vecino no autorizado",
+    "resultado_obtenido": "B rechaza: L07 vecino no autorizado",
+    "coincide": true,
+    "demuestra": "Dos instancias de la referencia Python completan (o rechazan) el intercambio byte a byte, con criptografia real.",
+    "no_demuestra": "Es la misma implementacion en ambos lados: no dice nada sobre interoperabilidad."
+   },
+   {
+    "id": "I-07",
+    "objetivo": "Anuncio de ruta dentro de una trama de control",
+    "estado_inicial": "sesion establecida; el anuncio lleva el LSID de la sesion viva",
+    "mensaje_o_ataque": "A envia ROUTE_UPDATE",
+    "resultado_esperado": "OK; tipo 0x40; aceptado, metrica=250",
+    "resultado_obtenido": "OK; tipo 0x40; aceptado, metrica=250",
+    "coincide": true,
+    "demuestra": "Dos instancias de la referencia Python completan (o rechazan) el intercambio byte a byte, con criptografia real.",
+    "no_demuestra": "Es la misma implementacion en ambos lados: no dice nada sobre interoperabilidad."
+   },
+   {
+    "id": "I-08",
+    "objetivo": "Checkpoint y recibo dentro de tramas de control",
+    "estado_inicial": "sesion establecida; B es testigo de A",
+    "mensaje_o_ataque": "A envia CKPT; B responde RECEIPT",
+    "resultado_esperado": "recibo valido de B",
+    "resultado_obtenido": "recibo valido de B",
+    "coincide": true,
+    "demuestra": "Dos instancias de la referencia Python completan (o rechazan) el intercambio byte a byte, con criptografia real.",
+    "no_demuestra": "Es la misma implementacion en ambos lados: no dice nada sobre interoperabilidad."
+   },
+   {
+    "id": "I-09",
+    "objetivo": "Hora dentro de tramas de control",
+    "estado_inicial": "sesion establecida",
+    "mensaje_o_ataque": "A envia TIME_REQ; B responde",
+    "resultado_esperado": "declaracion valida: True",
+    "resultado_obtenido": "declaracion valida: True",
+    "coincide": true,
+    "demuestra": "Dos instancias de la referencia Python completan (o rechazan) el intercambio byte a byte, con criptografia real.",
+    "no_demuestra": "Es la misma implementacion en ambos lados: no dice nada sobre interoperabilidad."
+   },
+   {
+    "id": "I-10",
+    "objetivo": "Revocacion con la sesion activa",
+    "estado_inicial": "sesion A-B establecida",
+    "mensaje_o_ataque": "B recibe una lista que revoca a A y revalida a sus pares",
+    "resultado_esperado": "sesion cerrada: C23 revocado",
+    "resultado_obtenido": "sesion cerrada: C23 revocado",
+    "coincide": true,
+    "demuestra": "Dos instancias de la referencia Python completan (o rechazan) el intercambio byte a byte, con criptografia real.",
+    "no_demuestra": "Es la misma implementacion en ambos lados: no dice nada sobre interoperabilidad."
+   }
+  ]
+ },
+ "X_interoperabilidad": {
+  "binario": "presente",
+  "go": "codigo en gopeer/main.go",
+  "pruebas": [
+   {
+    "id": "X-01",
+    "objetivo": "Vectores recalculados por Go",
+    "estado_inicial": "entradas deterministas del handshake v2, tramas, certificados, SRL, checkpoint y recibo",
+    "mensaje_o_ataque": "ninguno",
+    "resultado_esperado": "campos iguales: 18 de 18; distintos: []",
+    "resultado_obtenido": "campos iguales: 18 de 18; distintos: []",
+    "coincide": true,
+    "demuestra": "Dos programas distintos (Python con OpenSSL, Go con su biblioteca nativa) producen los mismos bytes o completan el intercambio por tuberias.",
+    "no_demuestra": "Ambos los escribio el mismo autor: NO es una implementacion independiente. Tuberias locales, no un enlace. Go no aplica la verificacion estricta de Ed25519 ni el modelo de reloj."
+   },
+   {
+    "id": "X-02",
+    "objetivo": "Handshake y eco, Python iniciador y Go respondedor",
+    "estado_inicial": "Go genera su efimera y su nonce con su propio generador",
+    "mensaje_o_ataque": "trama de datos 'ping de A'",
+    "resultado_esperado": "OK|OK; eco: echo:ping de A",
+    "resultado_obtenido": "OK|OK; eco: echo:ping de A",
+    "coincide": true,
+    "demuestra": "Dos programas distintos (Python con OpenSSL, Go con su biblioteca nativa) producen los mismos bytes o completan el intercambio por tuberias.",
+    "no_demuestra": "Ambos los escribio el mismo autor: NO es una implementacion independiente. Tuberias locales, no un enlace. Go no aplica la verificacion estricta de Ed25519 ni el modelo de reloj."
+   },
+   {
+    "id": "X-03",
+    "objetivo": "Cambio de fase entre implementaciones",
+    "estado_inicial": "fase 0 en ambos sentidos",
+    "mensaje_o_ataque": "Python pasa a fase 1; Go responde en fase 1",
+    "resultado_esperado": "OK; eco: echo:fase 1; fase de recepcion en Python: 1",
+    "resultado_obtenido": "OK; eco: echo:fase 1; fase de recepcion en Python: 1",
+    "coincide": true,
+    "demuestra": "Dos programas distintos (Python con OpenSSL, Go con su biblioteca nativa) producen los mismos bytes o completan el intercambio por tuberias.",
+    "no_demuestra": "Ambos los escribio el mismo autor: NO es una implementacion independiente. Tuberias locales, no un enlace. Go no aplica la verificacion estricta de Ed25519 ni el modelo de reloj."
+   },
+   {
+    "id": "X-04",
+    "objetivo": "Lista de revocacion por trama de control",
+    "estado_inicial": "Go tiene la lista 1 de la intermedia",
+    "mensaje_o_ataque": "Python envia la lista 2",
+    "resultado_esperado": "OK; SRL_ADVERT del emisor correcto: True; numero 2",
+    "resultado_obtenido": "OK; SRL_ADVERT del emisor correcto: True; numero 2",
+    "coincide": true,
+    "demuestra": "Dos programas distintos (Python con OpenSSL, Go con su biblioteca nativa) producen los mismos bytes o completan el intercambio por tuberias.",
+    "no_demuestra": "Ambos los escribio el mismo autor: NO es una implementacion independiente. Tuberias locales, no un enlace. Go no aplica la verificacion estricta de Ed25519 ni el modelo de reloj."
+   },
+   {
+    "id": "X-05",
+    "objetivo": "Anuncio de ruta verificado por Go",
+    "estado_inicial": "anuncio v3 de un bloque firmado por Python con el LSID de la sesion viva; otro con LSID a cero",
+    "mensaje_o_ataque": "ROUTE_UPDATE",
+    "resultado_esperado": "codigo 0, metrica 250|codigo 12, metrica 65535",
+    "resultado_obtenido": "codigo 0, metrica 250|codigo 12, metrica 65535",
+    "coincide": true,
+    "demuestra": "Dos programas distintos (Python con OpenSSL, Go con su biblioteca nativa) producen los mismos bytes o completan el intercambio por tuberias.",
+    "no_demuestra": "Ambos los escribio el mismo autor: NO es una implementacion independiente. Tuberias locales, no un enlace. Go no aplica la verificacion estricta de Ed25519 ni el modelo de reloj."
+   },
+   {
+    "id": "X-06",
+    "objetivo": "Declaracion de hora firmada por Go",
+    "estado_inicial": "sesion viva",
+    "mensaje_o_ataque": "TIME_REQ",
+    "resultado_esperado": "declaracion valida y hora = configurada: True",
+    "resultado_obtenido": "declaracion valida y hora = configurada: True",
+    "coincide": true,
+    "demuestra": "Dos programas distintos (Python con OpenSSL, Go con su biblioteca nativa) producen los mismos bytes o completan el intercambio por tuberias.",
+    "no_demuestra": "Ambos los escribio el mismo autor: NO es una implementacion independiente. Tuberias locales, no un enlace. Go no aplica la verificacion estricta de Ed25519 ni el modelo de reloj."
+   },
+   {
+    "id": "X-07",
+    "objetivo": "Tramas invalidas hacia Go",
+    "estado_inicial": "sesion viva",
+    "mensaje_o_ataque": "una trama repetida; una con un bit cambiado; un mensaje de control de tipo desconocido",
+    "resultado_esperado": "E_REPLAY_DUP=1, E_TAG=1, M01=1; LSID igual en ambos: True",
+    "resultado_obtenido": "E_REPLAY_DUP=1, E_TAG=1, M01=1; LSID igual en ambos: True",
+    "coincide": true,
+    "demuestra": "Dos programas distintos (Python con OpenSSL, Go con su biblioteca nativa) producen los mismos bytes o completan el intercambio por tuberias.",
+    "no_demuestra": "Ambos los escribio el mismo autor: NO es una implementacion independiente. Tuberias locales, no un enlace. Go no aplica la verificacion estricta de Ed25519 ni el modelo de reloj."
+   },
+   {
+    "id": "X-08",
+    "objetivo": "Roles invertidos: Go iniciador y Python respondedor",
+    "estado_inicial": "Go actua como A",
+    "mensaje_o_ataque": "handshake y trama de datos",
+    "resultado_esperado": "OK|OK; eco: echo:hola desde B; Go: OK",
+    "resultado_obtenido": "OK|OK; eco: echo:hola desde B; Go: OK",
+    "coincide": true,
+    "demuestra": "Dos programas distintos (Python con OpenSSL, Go con su biblioteca nativa) producen los mismos bytes o completan el intercambio por tuberias.",
+    "no_demuestra": "Ambos los escribio el mismo autor: NO es una implementacion independiente. Tuberias locales, no un enlace. Go no aplica la verificacion estricta de Ed25519 ni el modelo de reloj."
+   },
+   {
+    "id": "X-09",
+    "objetivo": "Go rechaza a un par revocado",
+    "estado_inicial": "Go tiene una lista que revoca el certificado de A",
+    "mensaje_o_ataque": "A inicia el handshake",
+    "resultado_esperado": "Go cerro; Go: certificado: C23 revocado",
+    "resultado_obtenido": "Go cerro; Go: certificado: C23 revocado",
+    "coincide": true,
+    "demuestra": "Dos programas distintos (Python con OpenSSL, Go con su biblioteca nativa) producen los mismos bytes o completan el intercambio por tuberias.",
+    "no_demuestra": "Ambos los escribio el mismo autor: NO es una implementacion independiente. Tuberias locales, no un enlace. Go no aplica la verificacion estricta de Ed25519 ni el modelo de reloj."
+   },
+   {
+    "id": "X-10",
+    "objetivo": "Go rechaza a un vecino no autorizado",
+    "estado_inicial": "M con certificado valido y lista vacia",
+    "mensaje_o_ataque": "M inicia el handshake",
+    "resultado_esperado": "Go cerro; Go: L07 vecino no autorizado",
+    "resultado_obtenido": "Go cerro; Go: L07 vecino no autorizado",
+    "coincide": true,
+    "demuestra": "Dos programas distintos (Python con OpenSSL, Go con su biblioteca nativa) producen los mismos bytes o completan el intercambio por tuberias.",
+    "no_demuestra": "Ambos los escribio el mismo autor: NO es una implementacion independiente. Tuberias locales, no un enlace. Go no aplica la verificacion estricta de Ed25519 ni el modelo de reloj."
+   },
+   {
+    "id": "X-11",
+    "objetivo": "Go rechaza un CONFIRM alterado",
+    "estado_inicial": "handshake en curso",
+    "mensaje_o_ataque": "un bit del CONFIRM de Python",
+    "resultado_esperado": "Go cerro; Go: L06 CONFIRM",
+    "resultado_obtenido": "Go cerro; Go: L06 CONFIRM",
+    "coincide": true,
+    "demuestra": "Dos programas distintos (Python con OpenSSL, Go con su biblioteca nativa) producen los mismos bytes o completan el intercambio por tuberias.",
+    "no_demuestra": "Ambos los escribio el mismo autor: NO es una implementacion independiente. Tuberias locales, no un enlace. Go no aplica la verificacion estricta de Ed25519 ni el modelo de reloj."
+   },
+   {
+    "id": "X-12",
+    "objetivo": "Go cierra una sesion activa al conocer la revocacion",
+    "estado_inicial": "sesion viva A-B",
+    "mensaje_o_ataque": "llega a Go una lista que revoca a A",
+    "resultado_esperado": "OK; Go deja de responder: True; evento: sesion cerrada: C23 revocado",
+    "resultado_obtenido": "OK; Go deja de responder: True; evento: sesion cerrada: C23 revocado",
+    "coincide": true,
+    "demuestra": "Dos programas distintos (Python con OpenSSL, Go con su biblioteca nativa) producen los mismos bytes o completan el intercambio por tuberias.",
+    "no_demuestra": "Ambos los escribio el mismo autor: NO es una implementacion independiente. Tuberias locales, no un enlace. Go no aplica la verificacion estricta de Ed25519 ni el modelo de reloj."
+   },
+   {
+    "id": "X-13",
+    "objetivo": "Python rechaza con su propio reloj",
+    "estado_inicial": "el reloj de Python esta despues de Not_After",
+    "mensaje_o_ataque": "handshake con Go",
+    "resultado_esperado": "Python rechaza: certificado: C17 caducado",
+    "resultado_obtenido": "Python rechaza: certificado: C17 caducado",
+    "coincide": true,
+    "demuestra": "Dos programas distintos (Python con OpenSSL, Go con su biblioteca nativa) producen los mismos bytes o completan el intercambio por tuberias.",
+    "no_demuestra": "Ambos los escribio el mismo autor: NO es una implementacion independiente. Tuberias locales, no un enlace. Go no aplica la verificacion estricta de Ed25519 ni el modelo de reloj. Las dos implementaciones usan horas distintas aqui: Go valida con su hora configurada."
+   }
+  ],
+  "vector_r6": {
+   "entrada": {
+    "hello_i": "01040001c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e92200000000000000290bbe323552ea8009de531dc0c53da4e358bdaf2efbb9a7c2ff414852d8545e6709cd57dfde1c06698def313379e302085e8a7d6dacc3f611eac42091dbe3c8c9c4899ce63370e9a957103913486e77ea00000000",
+    "hello_r": "02040004c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf300000000000000114570f065ceddae06a5721d997d25f7509bd0573a1172ad938c33918d7a7e621a271bb0ffd788e84531a123831c113946ad1df3015efae722a38dc5ba53441e4f040e8f5b14eb3cd028e914150cb0bc0900000000",
+    "eph_i_priv": "59487827e2e9beac5961fe63e8e1ffb1e4f31882b454813f453f304715b69080",
+    "eph_r_pub": "9bd0573a1172ad938c33918d7a7e621a271bb0ffd788e84531a123831c113946",
+    "pt0": "KKUET R6 frame 0",
+    "pt1": "KKUET R6 frame, phase 1",
+    "now": 1800000000,
+    "roots": [
+     "e03c6f6bd15e4e2317d6124fe2f4efdbe0a8bb903cd6014041e2ef9bf06141a4"
+    ],
+    "chain": [
+     "4b4b4331010200000000000000000002e03c6f6bd15e4e2317d6124fe2f4efdbe0a8bb903cd6014041e2ef9bf06141a46b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c286554ac7959b2df1a97768b8c146a76d1fc528c34a14e648784a4ebc27ecef0000000000000000000000000000000000000000000000000000000000000000000000006b36ec8000000000767e21800005020100010011275a976b997fabffed50603d68a5ef3403abe4b03b5b77e0b3818df8ec06c3bd27f0c1f81c258968fa39db116df5bf9af673f13ccd771077824f90ca078c06",
+     "4b4b4331010100000000000000000001e03c6f6bd15e4e2317d6124fe2f4efdbe0a8bb903cd6014041e2ef9bf06141a4e03c6f6bd15e4e2317d6124fe2f4efdbe0a8bb903cd6014041e2ef9bf06141a4466627d52773c9d5cda6c8fd28ea31ec7b94e68aa8d42e2ad31a75dc8d24ed070000000000000000000000000000000000000000000000000000000000000000000000006b36ec80000000007fe4230000050201000101bdfe8177917670bc298bc39f4b0e09f151b575331628f24112cbbbd7c4da2f3dcdb45c6e9c013b2c4be39eb8b34cf44732e8b2135953acad655d4136d0fd160c"
+    ],
+    "certs": [
+     "4b4b43310103000000000000000007d16b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922bc7cbcb5636375fa1d82434d466724d92377f53b980695dd49d26d0ce12205a57d54ecebbce431e705442ce490b7e38ddb3e824d731f0688d0a354ef7ab2106f000000006b36ec80000000006d182000002401000020c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3f4bb64dd0dba36f7aef7e44651a2749e13cbe06839e0fc6ded644ecff0b2319a7637089384690d26faab51566f657b08a76b93ee2fb020c3008f5293a9b34c00",
+     "4b4b43310103000000000000000007d26b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf355154f42065ea5a1bea05463826be2684eb92df92c100027aabaae57ca5542071373225c8862cf5164abe5201a25bfd91e591b730a6fd49b4d616cb21fcddc03000000006b36ec80000000006d18200000440100004007ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922346168fa065d492bf2848985fc1eaa4ddee381e9383194ee5923e2beaa42a4b5ca785b337567cb30873297c49b5de8194c553544c9fd3be98a5dea3b2126350d",
+     "4b4b43310103000000000000000007d16b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c4c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922bc7cbcb5636375fa1d82434d466724d92377f53b980695dd49d26d0ce12205a57d54ecebbce431e705442ce490b7e38ddb3e824d731f0688d0a354ef7ab2106f000000006b36ed80000000006d182000002401000020c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3f4bb64dd0dba36f7aef7e44651a2749e13cbe06839e0fc6ded644ecff0b2319a7637089384690d26faab51566f657b08a76b93ee2fb020c3008f5293a9b34c00"
+    ],
+    "srl": "4b4b5231010000006b27bb44fafffdea7edaa96b8593e69b9d137165930e5c6a082636ba736759c40000000000000005000000006b49d19c000000006d3fad000000000200000000000007d2000000000000270f03c0d2256476c8e18705e2035b44a6557f64619a5f8eef8361ffd84f73bc92b35a833021cc148c7c5172ef13b3593890b6dea0e1d19fbc5712dfc0e60338ab0f",
+    "srl_issuer_pk": "c286554ac7959b2df1a97768b8c146a76d1fc528c34a14e648784a4ebc27ecef",
+    "srl_root": "4b4b523101000000e03c6f6bd15e4e2317d6124fe2f4efdbe0a8bb903cd6014041e2ef9bf06141a40000000000000001000000006b49ce18000000006d3fad000000000020a6eeed1647e011c0483739b78eea7e42af611061b577a6806fe550119f022e091a60a56f67d7b79bbb2706893b9e3408f014d6cee8225070fe00d81984ab0d",
+    "srl_root_issuer_pk": "466627d52773c9d5cda6c8fd28ea31ec7b94e68aa8d42e2ad31a75dc8d24ed07",
+    "ckpt": "4b4b5545542d434b50542d7632000000c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e9220000002900000001000000002e7f8e8c72e5a9178f4766338083a5b482c2d385cfacf26c41fd2086a8a420cec39b0a4361e928a29ae78504580040de36dc282ed63f5a8f930b173ced20ad22",
+    "receipt": "4b4b5545542d57524350542d76310000c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf30000002900000001000000002e7f8e8c72e5a9178f4766338083a5b482c2d385cfacf26c41fd2086a8a420cec39b0a4361e928a29ae78504580040de36dc282ed63f5a8f930b173ced20ad22bc5f28ea6c64630cbeb92066c57f06f001069322d1fbcbc9a83c4ac52b51d160f73f9be0320488040fe3256f096772f2abc9df4fa098174c261a095aa31cd86eddc7773b419c2a0e4f2a562cd36b8e8f03",
+    "witness_pk": "55154f42065ea5a1bea05463826be2684eb92df92c100027aabaae57ca554207"
+   },
+   "python": {
+    "TH": "77612bdd76fd659a4b937dee435d34e05fc73095d2fd951efd5495039016c3c9",
+    "PRK": "6f1d9e28fd03e1592afa8efb8396359cf482e3e56600a2c6793976a05111de00",
+    "k_enc_i2r": "242066565e6bac23ea80ed7c133a66a9db5a8a8285151af5e53721e23c5f23a7",
+    "k_enc_r2i": "4eca3ae868d92366d5835e3de1a85d23c53aa7e90183c66c85aa6948a4691056",
+    "k_conf": "3f2da705d606d5148dea70d0ab58314d86990e99d79eb2963733e38330c3f933",
+    "k_tok_i2r": "df1d3faff23b9ee35292887ccedec818b84badb88fb38e63453ecc0b2cfd5418",
+    "k_ack_i2r": "b3d01c57158f445ecb8923b2413d821ce85c1c4e1c939443953df295365ab4aa",
+    "LSID": "cf7820edbc7e53d87dc37b2674de0333",
+    "confirm_i": "7df28dc438f802a2602f6adfa15ffdfcb015a9f0ca5db61febd1e999dda3eb7a",
+    "confirm_r": "46f1a3f153d405be70daab420d0c49d7daa687e79ba44b5c4afb30fe5491efc9",
+    "k_enc_i2r_fase1": "45d26f925250367f6b7df157ba6f7550236c674f1dc2c82a476d4f6b743ce166",
+    "trama_fase0_ctr0": "100000100000000000000000d36cc514ce9c5ff09e28da77398213e1e5e910400ca14b77fe26118bd7ca903b",
+    "trama_fase1_ctr0": "1001001700000000000000000481e3d0ee1e4107c37657ed87e5978b4f909d5c35fc83c560752070ee2129ff6b0e2027cbc27f",
+    "cert_hash": [
+     "5e8a7d6dacc3f611eac42091dbe3c8c9c4899ce63370e9a957103913486e77ea",
+     "ad1df3015efae722a38dc5ba53441e4f040e8f5b14eb3cd028e914150cb0bc09",
+     "af105c81270cce6f7dfad0d37acf5b23dcea4d7641e42984c376cfffb224d36f"
+    ],
+    "cert_valid": [
+     "OK",
+     "C23 revocado",
+     "C19 firma"
+    ],
+    "checkpoint_id": "bc5f28ea6c64630cbeb92066c57f06f0",
+    "receipt_ok": true,
+    "srl": "OK numero 5, 2 series"
+   },
+   "go": {
+    "LSID": "cf7820edbc7e53d87dc37b2674de0333",
+    "PRK": "6f1d9e28fd03e1592afa8efb8396359cf482e3e56600a2c6793976a05111de00",
+    "TH": "77612bdd76fd659a4b937dee435d34e05fc73095d2fd951efd5495039016c3c9",
+    "cert_hash": [
+     "5e8a7d6dacc3f611eac42091dbe3c8c9c4899ce63370e9a957103913486e77ea",
+     "ad1df3015efae722a38dc5ba53441e4f040e8f5b14eb3cd028e914150cb0bc09",
+     "af105c81270cce6f7dfad0d37acf5b23dcea4d7641e42984c376cfffb224d36f"
+    ],
+    "cert_valid": [
+     "OK",
+     "C23 revocado",
+     "C19 firma"
+    ],
+    "checkpoint_id": "bc5f28ea6c64630cbeb92066c57f06f0",
+    "confirm_i": "7df28dc438f802a2602f6adfa15ffdfcb015a9f0ca5db61febd1e999dda3eb7a",
+    "confirm_r": "46f1a3f153d405be70daab420d0c49d7daa687e79ba44b5c4afb30fe5491efc9",
+    "dh": "0af2eddadac8fe3106c1885bd477efc6905d2ff3ef390dc92b7c8c7963a1c722",
+    "k_ack_i2r": "b3d01c57158f445ecb8923b2413d821ce85c1c4e1c939443953df295365ab4aa",
+    "k_conf": "3f2da705d606d5148dea70d0ab58314d86990e99d79eb2963733e38330c3f933",
+    "k_enc_i2r": "242066565e6bac23ea80ed7c133a66a9db5a8a8285151af5e53721e23c5f23a7",
+    "k_enc_i2r_fase1": "45d26f925250367f6b7df157ba6f7550236c674f1dc2c82a476d4f6b743ce166",
+    "k_enc_r2i": "4eca3ae868d92366d5835e3de1a85d23c53aa7e90183c66c85aa6948a4691056",
+    "k_tok_i2r": "df1d3faff23b9ee35292887ccedec818b84badb88fb38e63453ecc0b2cfd5418",
+    "receipt_ok": true,
+    "srl": "OK numero 5, 2 series",
+    "trama_fase0_ctr0": "100000100000000000000000d36cc514ce9c5ff09e28da77398213e1e5e910400ca14b77fe26118bd7ca903b",
+    "trama_fase1_ctr0": "1001001700000000000000000481e3d0ee1e4107c37657ed87e5978b4f909d5c35fc83c560752070ee2129ff6b0e2027cbc27f"
+   }
+  }
+ },
+ "resumen": {
+  "pruebas_r6": 55,
+  "coinciden_con_lo_esperado": 55,
+  "por_grupo": {
+   "T_reloj": "13/13",
+   "S_revocacion": "12/12",
+   "N_vecinos": "7/7",
+   "I_integracion": "10/10",
+   "X_interoperabilidad": "13/13"
+  },
+  "aviso": "'Coincide' = el resultado es el que la especificacion predice, incluidos los casos en que predice que el ataque FUNCIONA.",
+  "resultados_anteriores": {
+   "ronda_5": {
+    "pruebas": 87,
+    "coinciden": 87
+   },
+   "ronda_4": {
+    "G1_entropia": "14/14",
+    "G4_estado": "17/17",
+    "G2_distance_bounding": "9/9",
+    "G3_frescura": "14/14",
+    "G5_sondas_contabilidad": "14/14",
+    "G6_identificadores": "8/8",
+    "G8_revision": "4/4"
+   }
+  },
+  "historial_de_fallos_en_la_primera_ejecucion": [
+   "T-03, T-04: prevision de texto erronea; tras el quorum la cota inferior ya supera Not_After y el rechazo sale por la cota, no por la hora estimada",
+   "S-03: prevision erronea; olvide que el intervalo minimo de 10 min entre anclas deja pendiente el ancla de un cambio critico cercano a otro. La prueba ahora avanza el reloj 700 s",
+   "S-05: el bit que altere caia en una serie y el analizador rechazaba antes por orden (S02); cambie el bit a un campo que solo afecta a la firma",
+   "X-01: el vector de entrada no incluia la lista de revocacion de la raiz; Go respondia C24 para el certificado de A. Error del guion de prueba, no de Go",
+   "X-11: HALLAZGO DE ESPECIFICACION. Go, como respondedor, enviaba su CONFIRM antes de verificar el del iniciador; la especificacion de la ronda 5 no fijaba el orden. Regla nueva: verificar lo recibido antes de enviar el siguiente mensaje. Go corregido"
+  ]
+ }
+}

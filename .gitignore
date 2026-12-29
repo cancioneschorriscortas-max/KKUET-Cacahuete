@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+referencia/gopeer/kkuetpeer
+referencia/gopeer/go.sum
+salida_*.json

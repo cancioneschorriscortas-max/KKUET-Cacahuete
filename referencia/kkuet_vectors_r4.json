@@ -1,0 +1,1063 @@
+{
+ "G1_entropia": {
+  "parametros": {
+   "H_declarada_bits_por_byte": 6,
+   "alpha": "2^-20",
+   "RCT_cutoff": 5,
+   "APT_ventana": 512,
+   "APT_cutoff": 25,
+   "muestras_brutas_por_fuente": 1024,
+   "reseed_cada_n_llamadas": 1024
+  },
+  "vector_determinista": {
+   "nota": "fuentes = random.Random('A-41') y random.Random('B-41'); solo para reproducir, no es entropia",
+   "seed_fingerprint": "d37f033f86aa5da21b221d08d2579eac",
+   "efimera_1": "33e4079b04ea155efd84dd9c5414fb0322eb239af50077f71671c213544ad65d",
+   "efimera_2": "1d64a247c38685ef21bdfd52ee1a3a07fda89ce42818ace8e31f7e9a33579dd1",
+   "efimera_1_pub": "c41d96addbd34e0ec261d977a042742a642d167e8499a0560bb0ad6e0f6d5025"
+  },
+  "pruebas": [
+   {
+    "id": "G1-01",
+    "objetivo": "Instanciacion correcta",
+    "estado_inicial": "dos fuentes sanas",
+    "mensaje_o_ataque": "ninguno",
+    "resultado_esperado": "OK",
+    "resultado_obtenido": "OK",
+    "coincide": true,
+    "demuestra": "La logica de referencia entra en el estado indicado ante esa fuente simulada.",
+    "no_demuestra": "No mide la entropia de ninguna fuente fisica; las fuentes son generadores deterministas. HMAC_DRBG no esta contrastado con vectores CAVP."
+   },
+   {
+    "id": "G1-02",
+    "objetivo": "RNG bloqueado en el arranque",
+    "estado_inicial": "fuente A no entrega datos",
+    "mensaje_o_ataque": "lectura que falla",
+    "resultado_esperado": "FAIL: instanciacion: fuente A bloqueada|ENTROPY_FAIL",
+    "resultado_obtenido": "FAIL: instanciacion: fuente A bloqueada|ENTROPY_FAIL",
+    "coincide": true,
+    "demuestra": "La logica de referencia entra en el estado indicado ante esa fuente simulada.",
+    "no_demuestra": "No mide la entropia de ninguna fuente fisica; las fuentes son generadores deterministas. HMAC_DRBG no esta contrastado con vectores CAVP."
+   },
+   {
+    "id": "G1-03",
+    "objetivo": "Fuente atascada",
+    "estado_inicial": "fuente A devuelve siempre 0x5A",
+    "mensaje_o_ataque": "salida constante",
+    "resultado_esperado": "FAIL: instanciacion: fuente A fallo RCT|ENTROPY_FAIL",
+    "resultado_obtenido": "FAIL: instanciacion: fuente A fallo RCT|ENTROPY_FAIL",
+    "coincide": true,
+    "demuestra": "La logica de referencia entra en el estado indicado ante esa fuente simulada.",
+    "no_demuestra": "No mide la entropia de ninguna fuente fisica; las fuentes son generadores deterministas. HMAC_DRBG no esta contrastado con vectores CAVP."
+   },
+   {
+    "id": "G1-04",
+    "objetivo": "Fuente parcial",
+    "estado_inicial": "fuente A con solo 2 bits variables por byte",
+    "mensaje_o_ataque": "baja entropia",
+    "resultado_esperado": "FAIL: instanciacion: fuente A fallo RCT|ENTROPY_FAIL",
+    "resultado_obtenido": "FAIL: instanciacion: fuente A fallo RCT|ENTROPY_FAIL",
+    "coincide": true,
+    "demuestra": "La logica de referencia entra en el estado indicado ante esa fuente simulada.",
+    "no_demuestra": "No mide la entropia de ninguna fuente fisica; las fuentes son generadores deterministas. HMAC_DRBG no esta contrastado con vectores CAVP. Una fuente con 5 bits reales por byte y 6 declarados puede pasar: la prueba detecta fallos groseros."
+   },
+   {
+    "id": "G1-04b",
+    "objetivo": "Fuente con sesgo periodico sin rachas",
+    "estado_inicial": "uno de cada cuatro bytes de la fuente A vale 0",
+    "mensaje_o_ataque": "sesgo que RCT no ve",
+    "resultado_esperado": "FAIL: instanciacion: fuente A fallo APT|ENTROPY_FAIL",
+    "resultado_obtenido": "FAIL: instanciacion: fuente A fallo APT|ENTROPY_FAIL",
+    "coincide": true,
+    "demuestra": "La logica de referencia entra en el estado indicado ante esa fuente simulada.",
+    "no_demuestra": "No mide la entropia de ninguna fuente fisica; las fuentes son generadores deterministas. HMAC_DRBG no esta contrastado con vectores CAVP."
+   },
+   {
+    "id": "G1-05",
+    "objetivo": "Lectura corta",
+    "estado_inicial": "fuente A entrega 1023 de 1024 bytes",
+    "mensaje_o_ataque": "lectura parcial",
+    "resultado_esperado": "FAIL: instanciacion: fuente A lectura corta",
+    "resultado_obtenido": "FAIL: instanciacion: fuente A lectura corta",
+    "coincide": true,
+    "demuestra": "La logica de referencia entra en el estado indicado ante esa fuente simulada.",
+    "no_demuestra": "No mide la entropia de ninguna fuente fisica; las fuentes son generadores deterministas. HMAC_DRBG no esta contrastado con vectores CAVP."
+   },
+   {
+    "id": "G1-06",
+    "objetivo": "Semilla repetida entre arranques",
+    "estado_inicial": "arranque 41 guardo la huella de su semilla",
+    "mensaje_o_ataque": "ambas fuentes devuelven en el arranque 42 los mismos bytes",
+    "resultado_esperado": "FAIL: instanciacion: semilla repetida entre arranques",
+    "resultado_obtenido": "FAIL: instanciacion: semilla repetida entre arranques",
+    "coincide": true,
+    "demuestra": "La logica de referencia entra en el estado indicado ante esa fuente simulada.",
+    "no_demuestra": "No mide la entropia de ninguna fuente fisica; las fuentes son generadores deterministas. HMAC_DRBG no esta contrastado con vectores CAVP."
+   },
+   {
+    "id": "G1-07",
+    "objetivo": "Boot_Counter no sustituye a la entropia",
+    "estado_inicial": "misma semilla en arranques 41 y 42, sin memoria de huellas; el atacante conoce la semilla",
+    "mensaje_o_ataque": "el atacante recalcula la salida",
+    "resultado_esperado": "claves distintas entre arranques: True; atacante predice la del 41: True",
+    "resultado_obtenido": "claves distintas entre arranques: True; atacante predice la del 41: True",
+    "coincide": true,
+    "demuestra": "La cadena de personalizacion evita repeticion pero no da secreto: quien conoce la semilla conoce la clave.",
+    "no_demuestra": "No mide la entropia de ninguna fuente fisica; las fuentes son generadores deterministas. HMAC_DRBG no esta contrastado con vectores CAVP."
+   },
+   {
+    "id": "G1-08",
+    "objetivo": "Retirada de hedged_eph de la ronda 3",
+    "estado_inicial": "rng_out conocido (32 ceros)",
+    "mensaje_o_ataque": "el atacante aplica la misma formula publica",
+    "resultado_esperado": "predicha: True",
+    "resultado_obtenido": "predicha: True",
+    "coincide": true,
+    "demuestra": "hedged_eph no aporta secreto. Queda eliminada de la especificacion.",
+    "no_demuestra": "No mide la entropia de ninguna fuente fisica; las fuentes son generadores deterministas. HMAC_DRBG no esta contrastado con vectores CAVP."
+   },
+   {
+    "id": "G1-09",
+    "objetivo": "RNG comprometido que pasa las pruebas de salud",
+    "estado_inicial": "ambas fuentes son PRNG cuya semilla conoce el atacante",
+    "mensaje_o_ataque": "el atacante reproduce el generador",
+    "resultado_esperado": "OK|atacante predice la efimera: True",
+    "resultado_obtenido": "OK|atacante predice la efimera: True",
+    "coincide": true,
+    "demuestra": "RIESGO ABIERTO: ninguna prueba de salud detecta una fuente determinista bien disfrazada.",
+    "no_demuestra": "No mide la entropia de ninguna fuente fisica; las fuentes son generadores deterministas. HMAC_DRBG no esta contrastado con vectores CAVP."
+   },
+   {
+    "id": "G1-10",
+    "objetivo": "Fallo total durante una sesion activa",
+    "estado_inicial": "sesion establecida; toca reseed",
+    "mensaje_o_ataque": "ambas fuentes dejan de responder",
+    "resultado_esperado": "nuevo handshake: ENTROPY_FAIL; sesion activa sigue cifrando: True",
+    "resultado_obtenido": "nuevo handshake: ENTROPY_FAIL; sesion activa sigue cifrando: True",
+    "coincide": true,
+    "demuestra": "El transporte usa contadores y no necesita aleatoriedad; los handshakes nuevos quedan bloqueados.",
+    "no_demuestra": "No mide la entropia de ninguna fuente fisica; las fuentes son generadores deterministas. HMAC_DRBG no esta contrastado con vectores CAVP."
+   },
+   {
+    "id": "G1-11",
+    "objetivo": "Fallo de una sola fuente en el reseed",
+    "estado_inicial": "DRBG ya instanciado con ambas",
+    "mensaje_o_ataque": "fuente A deja de responder",
+    "resultado_esperado": "efimera generada|DEGRADED: fuente A bloqueada",
+    "resultado_obtenido": "efimera generada|DEGRADED: fuente A bloqueada",
+    "coincide": true,
+    "demuestra": "La logica de referencia entra en el estado indicado ante esa fuente simulada.",
+    "no_demuestra": "No mide la entropia de ninguna fuente fisica; las fuentes son generadores deterministas. HMAC_DRBG no esta contrastado con vectores CAVP."
+   },
+   {
+    "id": "G1-12",
+    "objetivo": "Clave efimera repetida",
+    "estado_inicial": "estado del DRBG restaurado a un valor anterior (instantanea de memoria)",
+    "mensaje_o_ataque": "se pide otra efimera",
+    "resultado_esperado": "ENTROPY_FAIL|FAIL: efimera repetida",
+    "resultado_obtenido": "ENTROPY_FAIL|FAIL: efimera repetida",
+    "coincide": true,
+    "demuestra": "La logica de referencia entra en el estado indicado ante esa fuente simulada.",
+    "no_demuestra": "Solo detecta repeticion dentro del mismo arranque y proceso. Una maquina clonada en otro proceso no se detecta."
+   },
+   {
+    "id": "G1-13",
+    "objetivo": "Fallo durante un handshake en curso",
+    "estado_inicial": "efimera ya generada, falta el nonce de sesion",
+    "mensaje_o_ataque": "ambas fuentes fallan entre los dos pasos",
+    "resultado_esperado": "abortado y puesto a cero",
+    "resultado_obtenido": "abortado y puesto a cero",
+    "coincide": true,
+    "demuestra": "La logica de referencia entra en el estado indicado ante esa fuente simulada.",
+    "no_demuestra": "No mide la entropia de ninguna fuente fisica; las fuentes son generadores deterministas. HMAC_DRBG no esta contrastado con vectores CAVP."
+   }
+  ]
+ },
+ "G4_estado": {
+  "parametros": {
+   "n_testigos": 3,
+   "f": 1,
+   "quorum": 3,
+   "formula_quorum": "ceil((n+f+1)/2)"
+  },
+  "vector": {
+   "fichero_escritura_2": "4b4b53320000002900000002000000004ab17fb214fb55ec36fd584c869d9cd1b694f2efd667687be906cf62c658680200000002c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e9220000000800000000c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf30000000300000002852cf288bdefe64b33cc41370f47ac9c6380d844b806e1a436a2683965687d5d",
+   "state_chain_hash_2": "79f1c47182b88f0d89de90e9f5ed824e4ee436e9d55b8ee917099a757d054530",
+   "checkpoint_2": "4b4b5545542d434b50542d7631000000c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e92200000029000000020000000079f1c47182b88f0d89de90e9f5ed824e4ee436e9d55b8ee917099a757d054530",
+   "firma_checkpoint_2": "4b58e68dc30aecf4a7202459eae6f23579508ca83a404b1c29a48c414d4925136f74106b620be446a5d5b28ea47d7fe35e32f3fb7d086e794a5d79018872d40b"
+  },
+  "pruebas": [
+   {
+    "id": "G4-01",
+    "objetivo": "Carga normal",
+    "estado_inicial": "3 escrituras, 3 testigos honestos",
+    "mensaje_o_ataque": "reinicio sin ataque",
+    "resultado_esperado": "CONFIRMADO",
+    "resultado_obtenido": "CONFIRMADO",
+    "coincide": true,
+    "demuestra": "La logica de carga de referencia devuelve ese veredicto con TPM, flash y testigos simulados.",
+    "no_demuestra": "No prueba nada sobre un TPM real, ni sobre flash real, ni sobre la persistencia real de los testigos."
+   },
+   {
+    "id": "G4-02",
+    "objetivo": "Rollback dentro del mismo arranque (prueba 05 de la ronda 3)",
+    "estado_inicial": "3 escrituras, testigos honestos",
+    "mensaje_o_ataque": "la flash se restaura a la escritura 1",
+    "resultado_esperado": "ROLLBACK DETECTADO: un testigo guarda la escritura 3",
+    "resultado_obtenido": "ROLLBACK DETECTADO: un testigo guarda la escritura 3",
+    "coincide": true,
+    "demuestra": "La logica de carga de referencia devuelve ese veredicto con TPM, flash y testigos simulados.",
+    "no_demuestra": "No prueba nada sobre un TPM real, ni sobre flash real, ni sobre la persistencia real de los testigos."
+   },
+   {
+    "id": "G4-03",
+    "objetivo": "Cadena de hashes sin ancla externa",
+    "estado_inicial": "solo State_Chain_Hash, sin TPM ni testigos",
+    "mensaje_o_ataque": "se restaura la escritura 1",
+    "resultado_esperado": "el fichero antiguo es internamente valido: True",
+    "resultado_obtenido": "el fichero antiguo es internamente valido: True",
+    "coincide": true,
+    "demuestra": "Una cadena de hashes sola no detecta rollback: un prefijo antiguo es una cadena valida.",
+    "no_demuestra": "No prueba nada sobre un TPM real, ni sobre flash real, ni sobre la persistencia real de los testigos."
+   },
+   {
+    "id": "G4-04",
+    "objetivo": "Rollback sin testigos alcanzables",
+    "estado_inicial": "particion: ningun testigo responde",
+    "mensaje_o_ataque": "se restaura la escritura 1",
+    "resultado_esperado": "PROVISIONAL: 0 de 1 testigos necesarios",
+    "resultado_obtenido": "PROVISIONAL: 0 de 1 testigos necesarios",
+    "coincide": true,
+    "demuestra": "RIESGO ABIERTO: aislado y dentro de la misma ancla TPM, el rollback no se detecta.",
+    "no_demuestra": "No prueba nada sobre un TPM real, ni sobre flash real, ni sobre la persistencia real de los testigos."
+   },
+   {
+    "id": "G4-05",
+    "objetivo": "Rollback anterior a la ultima ancla TPM, sin testigos",
+    "estado_inicial": "ancla TPM incrementada tras la escritura 1",
+    "mensaje_o_ataque": "se restaura la escritura 1",
+    "resultado_esperado": "ROLLBACK DETECTADO: ancla TPM",
+    "resultado_obtenido": "ROLLBACK DETECTADO: ancla TPM",
+    "coincide": true,
+    "demuestra": "La logica de carga de referencia devuelve ese veredicto con TPM, flash y testigos simulados.",
+    "no_demuestra": "No prueba nada sobre un TPM real, ni sobre flash real, ni sobre la persistencia real de los testigos."
+   },
+   {
+    "id": "G4-06",
+    "objetivo": "Rollback posterior a la ultima ancla, sin testigos",
+    "estado_inicial": "ancla tras la escritura 1; escrituras 2 y 3 con la misma ancla",
+    "mensaje_o_ataque": "se restaura la escritura 2",
+    "resultado_esperado": "PROVISIONAL: 0 de 1 testigos necesarios",
+    "resultado_obtenido": "PROVISIONAL: 0 de 1 testigos necesarios",
+    "coincide": true,
+    "demuestra": "RIESGO ABIERTO: la ventana sin detectar es el intervalo entre anclas.",
+    "no_demuestra": "No prueba nada sobre un TPM real, ni sobre flash real, ni sobre la persistencia real de los testigos."
+   },
+   {
+    "id": "G4-07",
+    "objetivo": "Reinicio simultaneo de todos los testigos",
+    "estado_inicial": "los testigos guardaron el checkpoint en su flash",
+    "mensaje_o_ataque": "todos reinician a la vez; rollback a la escritura 1",
+    "resultado_esperado": "ROLLBACK DETECTADO: un testigo guarda la escritura 3",
+    "resultado_obtenido": "ROLLBACK DETECTADO: un testigo guarda la escritura 3",
+    "coincide": true,
+    "demuestra": "La logica de carga de referencia devuelve ese veredicto con TPM, flash y testigos simulados.",
+    "no_demuestra": "No prueba nada sobre un TPM real, ni sobre flash real, ni sobre la persistencia real de los testigos. Supone que la flash de los testigos sobrevive; aqui es un diccionario en memoria."
+   },
+   {
+    "id": "G4-08",
+    "objetivo": "Testigos que pierden su evidencia",
+    "estado_inicial": "la flash de los tres testigos se borra",
+    "mensaje_o_ataque": "rollback a la escritura 1",
+    "resultado_esperado": "PROVISIONAL: 0 de 3 testigos necesarios",
+    "resultado_obtenido": "PROVISIONAL: 0 de 3 testigos necesarios",
+    "coincide": true,
+    "demuestra": "RIESGO ABIERTO: sin evidencia persistente en los testigos no hay deteccion.",
+    "no_demuestra": "No prueba nada sobre un TPM real, ni sobre flash real, ni sobre la persistencia real de los testigos."
+   },
+   {
+    "id": "G4-09",
+    "objetivo": "Un testigo malicioso retiene",
+    "estado_inicial": "n=3, f=1; C acusa pero conserva solo la escritura 1",
+    "mensaje_o_ataque": "rollback a la escritura 1",
+    "resultado_esperado": "ROLLBACK DETECTADO: un testigo guarda la escritura 3",
+    "resultado_obtenido": "ROLLBACK DETECTADO: un testigo guarda la escritura 3",
+    "coincide": true,
+    "demuestra": "La logica de carga de referencia devuelve ese veredicto con TPM, flash y testigos simulados.",
+    "no_demuestra": "No prueba nada sobre un TPM real, ni sobre flash real, ni sobre la persistencia real de los testigos."
+   },
+   {
+    "id": "G4-10",
+    "objetivo": "Todos los testigos maliciosos",
+    "estado_inicial": "los tres conservan solo la escritura 1",
+    "mensaje_o_ataque": "rollback a la escritura 1",
+    "resultado_esperado": "CONFIRMADO",
+    "resultado_obtenido": "CONFIRMADO",
+    "coincide": true,
+    "demuestra": "RIESGO ABIERTO: con mas de f testigos maliciosos el rollback se confirma como bueno.",
+    "no_demuestra": "No prueba nada sobre un TPM real, ni sobre flash real, ni sobre la persistencia real de los testigos."
+   },
+   {
+    "id": "G4-11",
+    "objetivo": "Testigo que falsifica un checkpoint superior",
+    "estado_inicial": "C devuelve escritura 999 con la firma de otra",
+    "mensaje_o_ataque": "carga del estado correcto (escritura 3)",
+    "resultado_esperado": "PROVISIONAL: 2 de 3 testigos necesarios",
+    "resultado_obtenido": "PROVISIONAL: 2 de 3 testigos necesarios",
+    "coincide": true,
+    "demuestra": "Un testigo no puede provocar una falsa deteccion de rollback, pero con n=3 y f=1 SI impide la confirmacion: el quorum es 3 de 3.",
+    "no_demuestra": "No prueba nada sobre un TPM real, ni sobre flash real, ni sobre la persistencia real de los testigos."
+   },
+   {
+    "id": "G4-11b",
+    "objetivo": "Igual que G4-11 con 4 testigos",
+    "estado_inicial": "n=4, f=1, quorum 3; C falsifica",
+    "mensaje_o_ataque": "carga del estado correcto (escritura 3)",
+    "resultado_esperado": "CONFIRMADO",
+    "resultado_obtenido": "CONFIRMADO",
+    "coincide": true,
+    "demuestra": "Con n=4 y f=1 un testigo malicioso o caido no impide la confirmacion.",
+    "no_demuestra": "No prueba nada sobre un TPM real, ni sobre flash real, ni sobre la persistencia real de los testigos."
+   },
+   {
+    "id": "G4-12",
+    "objetivo": "Equivocacion del propio nodo",
+    "estado_inicial": "testigo guarda la escritura 3",
+    "mensaje_o_ataque": "el nodo firma otro estado con el mismo Write_Index",
+    "resultado_esperado": "EQUIVOCACION",
+    "resultado_obtenido": "EQUIVOCACION",
+    "coincide": true,
+    "demuestra": "La logica de carga de referencia devuelve ese veredicto con TPM, flash y testigos simulados.",
+    "no_demuestra": "No prueba nada sobre un TPM real, ni sobre flash real, ni sobre la persistencia real de los testigos."
+   },
+   {
+    "id": "G4-13",
+    "objetivo": "Sin quorum de confirmacion al escribir",
+    "estado_inicial": "n=3, f=1, dos testigos no responden",
+    "mensaje_o_ataque": "escritura normal",
+    "resultado_esperado": "escrituras confirmadas: [False, False, False]",
+    "resultado_obtenido": "escrituras confirmadas: [False, False, False]",
+    "coincide": true,
+    "demuestra": "La logica de carga de referencia devuelve ese veredicto con TPM, flash y testigos simulados.",
+    "no_demuestra": "No prueba nada sobre un TPM real, ni sobre flash real, ni sobre la persistencia real de los testigos."
+   },
+   {
+    "id": "G4-14",
+    "objetivo": "Fichero alterado",
+    "estado_inicial": "escritura 3",
+    "mensaje_o_ataque": "un bit cambiado",
+    "resultado_esperado": "FRIO: MAC invalido",
+    "resultado_obtenido": "FRIO: MAC invalido",
+    "coincide": true,
+    "demuestra": "La logica de carga de referencia devuelve ese veredicto con TPM, flash y testigos simulados.",
+    "no_demuestra": "No prueba nada sobre un TPM real, ni sobre flash real, ni sobre la persistencia real de los testigos."
+   },
+   {
+    "id": "G4-15",
+    "objetivo": "Fichero de un arranque anterior",
+    "estado_inicial": "el TPM ya esta en el arranque 42",
+    "mensaje_o_ataque": "se presenta el fichero del arranque 41",
+    "resultado_esperado": "FRIO: fichero de otro arranque",
+    "resultado_obtenido": "FRIO: fichero de otro arranque",
+    "coincide": true,
+    "demuestra": "La logica de carga de referencia devuelve ese veredicto con TPM, flash y testigos simulados.",
+    "no_demuestra": "No prueba nada sobre un TPM real, ni sobre flash real, ni sobre la persistencia real de los testigos."
+   },
+   {
+    "id": "G4-16",
+    "objetivo": "Presupuesto de escrituras TPM",
+    "estado_inicial": "1 arranque, 3 cambios de estado, 1 ancla",
+    "mensaje_o_ataque": "ninguno",
+    "resultado_esperado": "escrituras NV: 2",
+    "resultado_obtenido": "escrituras NV: 2",
+    "coincide": true,
+    "demuestra": "El numero de escrituras NV no depende del numero de cambios de ruta.",
+    "no_demuestra": "No prueba nada sobre un TPM real, ni sobre flash real, ni sobre la persistencia real de los testigos."
+   }
+  ]
+ },
+ "G2_distance_bounding": {
+  "parametros": {
+   "rondas": 64,
+   "linea_base_ns": 1000,
+   "margen_ns": 3,
+   "t_proc_nominal_ns": 20,
+   "R0": "e0b0005811cf6d22",
+   "R1": "e8361a7d1a4f58eb",
+   "DB_Params": "00000040000003e80000000300000014",
+   "LSID_v2": "09f0de75e9a17600eae5016bd91e7e93",
+   "LSID_v1": "081252f8154931b84c800214f74379b2"
+  },
+  "holgura_distancia": [
+   {
+    "incertidumbre_ns": 1,
+    "metros_de_fibra_indistinguibles": 0.102
+   },
+   {
+    "incertidumbre_ns": 3,
+    "metros_de_fibra_indistinguibles": 0.306
+   },
+   {
+    "incertidumbre_ns": 10,
+    "metros_de_fibra_indistinguibles": 1.021
+   },
+   {
+    "incertidumbre_ns": 100,
+    "metros_de_fibra_indistinguibles": 10.211
+   },
+   {
+    "incertidumbre_ns": 1000,
+    "metros_de_fibra_indistinguibles": 102.109
+   },
+   {
+    "incertidumbre_ns": 10000,
+    "metros_de_fibra_indistinguibles": 1021.091
+   }
+  ],
+  "prob_teorica_mafia_fraud": {
+   "8": 0.1001129150390625,
+   "16": 0.010022595757618546,
+   "32": 0.00010045242572063329,
+   "64": 1.0090689833159348e-08,
+   "128": 1.0182202130902542e-16
+  },
+  "pruebas": [
+   {
+    "id": "G2-01",
+    "objetivo": "Enlace honesto",
+    "estado_inicial": "linea base 1000 ns, margen 3 ns",
+    "mensaje_o_ataque": "ninguno",
+    "resultado_esperado": "ACEPTADO",
+    "resultado_obtenido": "ACEPTADO",
+    "coincide": true,
+    "demuestra": "El criterio de aceptacion se comporta asi con tiempos generados por un modelo.",
+    "no_demuestra": "No es una medida fisica. Los tiempos son numeros de un modelo; no hay PHY, ni fibra, ni marcas de tiempo reales."
+   },
+   {
+    "id": "G2-02",
+    "objetivo": "Rele que anade 2 m de fibra",
+    "estado_inicial": "atacante sin claves retransmite",
+    "mensaje_o_ataque": "retardo extra de 10 ns por sentido",
+    "resultado_esperado": "RECHAZADO: tiempo fuera de margen",
+    "resultado_obtenido": "RECHAZADO: tiempo fuera de margen",
+    "coincide": true,
+    "demuestra": "El criterio de aceptacion se comporta asi con tiempos generados por un modelo.",
+    "no_demuestra": "No es una medida fisica. Los tiempos son numeros de un modelo; no hay PHY, ni fibra, ni marcas de tiempo reales."
+   },
+   {
+    "id": "G2-03",
+    "objetivo": "Rele por debajo del margen",
+    "estado_inicial": "atacante sin claves retransmite",
+    "mensaje_o_ataque": "retardo extra de 1 ns por sentido (20 cm)",
+    "resultado_esperado": "ACEPTADO",
+    "resultado_obtenido": "ACEPTADO",
+    "coincide": true,
+    "demuestra": "RIESGO ABIERTO: un rele que anade menos que el margen no se distingue.",
+    "no_demuestra": "No es una medida fisica. Los tiempos son numeros de un modelo; no hay PHY, ni fibra, ni marcas de tiempo reales."
+   },
+   {
+    "id": "G2-04",
+    "objetivo": "Derivacion pasiva",
+    "estado_inicial": "divisor optico que copia la senal",
+    "mensaje_o_ataque": "retardo extra 0",
+    "resultado_esperado": "ACEPTADO",
+    "resultado_obtenido": "ACEPTADO",
+    "coincide": true,
+    "demuestra": "RIESGO ABIERTO: una derivacion pasiva no altera el tiempo de vuelo.",
+    "no_demuestra": "No es una medida fisica. Los tiempos son numeros de un modelo; no hay PHY, ni fibra, ni marcas de tiempo reales."
+   },
+   {
+    "id": "G2-05",
+    "objetivo": "Atacante cercano sin clave",
+    "estado_inicial": "responde al azar a tiempo",
+    "mensaje_o_ataque": "64 rondas",
+    "resultado_esperado": "RECHAZADO",
+    "resultado_obtenido": "RECHAZADO",
+    "coincide": true,
+    "demuestra": "El criterio de aceptacion se comporta asi con tiempos generados por un modelo.",
+    "no_demuestra": "No es una medida fisica. Los tiempos son numeros de un modelo; no hay PHY, ni fibra, ni marcas de tiempo reales."
+   },
+   {
+    "id": "G2-06",
+    "objetivo": "Mafia fraud con consulta anticipada",
+    "estado_inicial": "atacante entre dos extremos honestos lejanos",
+    "mensaje_o_ataque": "adivina el reto, consulta antes al probador; 40000 ensayos",
+    "resultado_esperado": "tasa(8 rondas) dentro de +-0,01 de 0,1001: True; tasa(16) dentro de +-0,003 de 0,0100: True",
+    "resultado_obtenido": "tasa(8 rondas) dentro de +-0,01 de 0,1001: True; tasa(16) dentro de +-0,003 de 0,0100: True",
+    "coincide": true,
+    "demuestra": "La tasa simulada coincide con (3/4)^n; con 64 rondas la teorica es 1,0e-8.",
+    "no_demuestra": "No es una medida fisica. Los tiempos son numeros de un modelo; no hay PHY, ni fibra, ni marcas de tiempo reales. Tasas medidas: 0.1010 y 0.0106."
+   },
+   {
+    "id": "G2-07",
+    "objetivo": "Probador mas rapido que el nominal (distance fraud)",
+    "estado_inicial": "t_proc nominal 20 ns; el probador responde en 0 ns",
+    "mensaje_o_ataque": "se situa mas lejos y compensa",
+    "resultado_esperado": "ACEPTADO a 2.04 m mas de distancia",
+    "resultado_obtenido": "ACEPTADO a 2.04 m mas de distancia",
+    "coincide": true,
+    "demuestra": "RIESGO ABIERTO por construccion: la cota de distancia tiene una holgura igual al tiempo de proceso nominal.",
+    "no_demuestra": "Es un calculo, no una ejecucion del protocolo."
+   },
+   {
+    "id": "G2-08",
+    "objetivo": "Dos extremos coludidos",
+    "estado_inicial": "X e Y sin fibra directa",
+    "mensaje_o_ataque": "ambos declaran que el protocolo paso",
+    "resultado_esperado": "ACEPTADO",
+    "resultado_obtenido": "ACEPTADO",
+    "coincide": true,
+    "demuestra": "RIESGO ABIERTO: el veredicto lo emiten los propios extremos; no hay verificador honesto en ese enlace.",
+    "no_demuestra": "No se ejecuta nada: es una consecuencia logica del modelo."
+   },
+   {
+    "id": "G2-09",
+    "objetivo": "Parametros de distancia distintos en cada extremo",
+    "estado_inicial": "A configura margen 3 ns, B configura 50 ns",
+    "mensaje_o_ataque": "handshake normal",
+    "resultado_esperado": "LSID distintos: True",
+    "resultado_obtenido": "LSID distintos: True",
+    "coincide": true,
+    "demuestra": "Los parametros declarados quedan ligados al identificador de sesion; si difieren, R12 rechaza los anuncios.",
+    "no_demuestra": "No es una medida fisica. Los tiempos son numeros de un modelo; no hay PHY, ni fibra, ni marcas de tiempo reales."
+   }
+  ]
+ },
+ "G3_frescura": {
+  "parametros": {
+   "T_CHAL_s": 5,
+   "T_RECHECK_s": 30,
+   "len_desafio": 170,
+   "len_respuesta": 269
+  },
+  "vector": {
+   "desafio": "4b4b5545542d5245564348414c2d7631c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e92200000029000000000102c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf307a252767c1f38979aafe077e53bae427ca249adbc21bf3db233104b8437da09428d1fdc58b9537eefcd510eaf75af86eb4e35cbcd221344c27fa3b2ef856550000102030405060708090a0b0c0d0e0f",
+   "respuesta_honesta": "4b4b5545542d524556524553502d7631c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e92200000029000000000102c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf307a252767c1f38979aafe077e53bae427ca249adbc21bf3db233104b8437da09428d1fdc58b9537eefcd510eaf75af86eb4e35cbcd221344c27fa3b2ef856550000102030405060708090a0b0c0d0e0f000001419d2e84c06dc2ddc12eaaaac3f0cba86fe600da1282f91c8cab859758540f9322ed038cf26bea112326d993b024501e010c0cc9b029390d9f10b60fe33c3a73df0f3f667873f7a288433b68387e3ad8e97e77cf0dbf176f4f618e80a4d7520f"
+  },
+  "pruebas": [
+   {
+    "id": "G3-01",
+    "objetivo": "Cadena vigente",
+    "estado_inicial": "D sin estado; B esta en revision 1",
+    "mensaje_o_ataque": "M reenvia la revision 1",
+    "resultado_esperado": "aceptado, metrica=1100|confirmada",
+    "resultado_obtenido": "aceptado, metrica=1100|confirmada",
+    "coincide": true,
+    "demuestra": "La maquina de estados de referencia aplica la regla indicada sobre anuncios firmados reales.",
+    "no_demuestra": "No es una simulacion de red: no hay convergencia, colas ni perdida real de mensajes."
+   },
+   {
+    "id": "G3-02",
+    "objetivo": "Revision antigua oculta (prueba 14 de la ronda 3)",
+    "estado_inicial": "D nunca vio la revision 1 de B",
+    "mensaje_o_ataque": "M presenta la cadena con la revision 0 de B",
+    "resultado_esperado": "aceptado, metrica=700|R19 revision no vigente (vigente: 1): ruta retirada",
+    "resultado_obtenido": "aceptado, metrica=700|R19 revision no vigente (vigente: 1): ruta retirada",
+    "coincide": true,
+    "demuestra": "La maquina de estados de referencia aplica la regla indicada sobre anuncios firmados reales.",
+    "no_demuestra": "No es una simulacion de red: no hay convergencia, colas ni perdida real de mensajes."
+   },
+   {
+    "id": "G3-03",
+    "objetivo": "Reintento tras el desafio",
+    "estado_inicial": "D ya recibio la respuesta firmada de B",
+    "mensaje_o_ataque": "M vuelve a presentar la revision 0",
+    "resultado_esperado": "R16 bloque sustituido (rev 0 < 1) de B",
+    "resultado_obtenido": "R16 bloque sustituido (rev 0 < 1) de B",
+    "coincide": true,
+    "demuestra": "La maquina de estados de referencia aplica la regla indicada sobre anuncios firmados reales.",
+    "no_demuestra": "No es una simulacion de red: no hay convergencia, colas ni perdida real de mensajes."
+   },
+   {
+    "id": "G3-04",
+    "objetivo": "M descarta el desafio",
+    "estado_inicial": "D sin estado",
+    "mensaje_o_ataque": "M no reenvia el desafio a B",
+    "resultado_esperado": "R20 sin respuesta: ruta retirada",
+    "resultado_obtenido": "R20 sin respuesta: ruta retirada",
+    "coincide": true,
+    "demuestra": "Ocultar la revision exige bloquear el desafio, y eso retira la ruta: el atacante pierde el trafico que queria atraer.",
+    "no_demuestra": "No es una simulacion de red: no hay convergencia, colas ni perdida real de mensajes."
+   },
+   {
+    "id": "G3-05",
+    "objetivo": "Replay de una respuesta antigua de B",
+    "estado_inicial": "M guardo una respuesta legitima de cuando la revision 0 era vigente",
+    "mensaje_o_ataque": "M la devuelve ante un desafio con otro nonce",
+    "resultado_esperado": "R21 respuesta invalida: ruta retirada",
+    "resultado_obtenido": "R21 respuesta invalida: ruta retirada",
+    "coincide": true,
+    "demuestra": "La maquina de estados de referencia aplica la regla indicada sobre anuncios firmados reales.",
+    "no_demuestra": "No es una simulacion de red: no hay convergencia, colas ni perdida real de mensajes."
+   },
+   {
+    "id": "G3-06",
+    "objetivo": "M falsifica la respuesta",
+    "estado_inicial": "D sin estado",
+    "mensaje_o_ataque": "M firma la respuesta con su propia clave",
+    "resultado_esperado": "R21 respuesta invalida: ruta retirada",
+    "resultado_obtenido": "R21 respuesta invalida: ruta retirada",
+    "coincide": true,
+    "demuestra": "La maquina de estados de referencia aplica la regla indicada sobre anuncios firmados reales.",
+    "no_demuestra": "No es una simulacion de red: no hay convergencia, colas ni perdida real de mensajes."
+   },
+   {
+    "id": "G3-07",
+    "objetivo": "B y M coludidos",
+    "estado_inicial": "B firma respuestas declarando vigente la revision 0",
+    "mensaje_o_ataque": "desafio normal",
+    "resultado_esperado": "confirmada",
+    "resultado_obtenido": "confirmada",
+    "coincide": true,
+    "demuestra": "RIESGO ABIERTO: si el firmante miente sobre su propia revision, el desafio no sirve.",
+    "no_demuestra": "No es una simulacion de red: no hay convergencia, colas ni perdida real de mensajes."
+   },
+   {
+    "id": "G3-08",
+    "objetivo": "Cambio de coste entre comprobaciones",
+    "estado_inicial": "confirmada en t=0 con revision 0 vigente; B pasa a revision 1 en t=10",
+    "mensaje_o_ataque": "M sigue usando la revision 0; D vuelve a desafiar en t=30",
+    "resultado_esperado": "confirmada|R19 revision no vigente (vigente: 1): ruta retirada",
+    "resultado_obtenido": "confirmada|R19 revision no vigente (vigente: 1): ruta retirada",
+    "coincide": true,
+    "demuestra": "RIESGO ABIERTO ACOTADO: entre t=10 y t=30 la ruta usa un coste obsoleto. La ventana es T_RECHECK, no cero.",
+    "no_demuestra": "No es una simulacion de red: no hay convergencia, colas ni perdida real de mensajes."
+   },
+   {
+    "id": "G3-09",
+    "objetivo": "Receptor reiniciado",
+    "estado_inicial": "D arranca sin tabla de aristas",
+    "mensaje_o_ataque": "M presenta la revision 0",
+    "resultado_esperado": "aceptado, metrica=700|R19 revision no vigente (vigente: 1): ruta retirada",
+    "resultado_obtenido": "aceptado, metrica=700|R19 revision no vigente (vigente: 1): ruta retirada",
+    "coincide": true,
+    "demuestra": "La maquina de estados de referencia aplica la regla indicada sobre anuncios firmados reales.",
+    "no_demuestra": "No es una simulacion de red: no hay convergencia, colas ni perdida real de mensajes."
+   },
+   {
+    "id": "G3-10",
+    "objetivo": "Particion y recuperacion",
+    "estado_inicial": "B inalcanzable; despues vuelve",
+    "mensaje_o_ataque": "desafio durante y despues de la particion",
+    "resultado_esperado": "R20 sin respuesta: ruta retirada|confirmada",
+    "resultado_obtenido": "R20 sin respuesta: ruta retirada|confirmada",
+    "coincide": true,
+    "demuestra": "La maquina de estados de referencia aplica la regla indicada sobre anuncios firmados reales.",
+    "no_demuestra": "No es una simulacion de red: no hay convergencia, colas ni perdida real de mensajes."
+   },
+   {
+    "id": "G3-11",
+    "objetivo": "Reaparicion de un vecino",
+    "estado_inicial": "M reinicia: nueva sesion de enlace con D",
+    "mensaje_o_ataque": "M presenta un bloque firmado en la sesion anterior",
+    "resultado_esperado": "R12 Link_Session_ID",
+    "resultado_obtenido": "R12 Link_Session_ID",
+    "coincide": true,
+    "demuestra": "La maquina de estados de referencia aplica la regla indicada sobre anuncios firmados reales.",
+    "no_demuestra": "No es una simulacion de red: no hay convergencia, colas ni perdida real de mensajes."
+   },
+   {
+    "id": "G3-12",
+    "objetivo": "Resumen de aristas por hash entre vecinos",
+    "estado_inicial": "D conoce A->B revision 0; su vecino E conoce la revision 1",
+    "mensaje_o_ataque": "los resumenes difieren; D pide a E el anuncio firmado; M insiste con A->B revision 0",
+    "resultado_esperado": "resumenes distintos: True|aceptado, metrica=700|R16 bloque sustituido (rev 0 < 1) de A",
+    "resultado_obtenido": "resumenes distintos: True|aceptado, metrica=700|R16 bloque sustituido (rev 0 < 1) de A",
+    "coincide": true,
+    "demuestra": "El resumen solo avisa de que hay diferencia; lo que decide es el anuncio firmado que se pide despues.",
+    "no_demuestra": "No es una simulacion de red: no hay convergencia, colas ni perdida real de mensajes. No ayuda con el bloque que un firmante dirige al atacante: ese bloque no llega por ningun otro vecino."
+   },
+   {
+    "id": "G3-13",
+    "objetivo": "Resumen XOR manipulado",
+    "estado_inicial": "resumen honesto = XOR de 20 resumenes de arista",
+    "mensaje_o_ataque": "el atacante elige entre 300 bloques propios un subconjunto con el mismo XOR",
+    "resultado_esperado": "XOR igual al honesto con un conjunto totalmente distinto: True",
+    "resultado_obtenido": "XOR igual al honesto con un conjunto totalmente distinto: True",
+    "coincide": true,
+    "demuestra": "Un resumen XOR no es resistente a colisiones: no puede usarse como compromiso de estado.",
+    "no_demuestra": "Tamano del subconjunto hallado: 138. No dice nada sobre resumenes con hash."
+   },
+   {
+    "id": "G3-14",
+    "objetivo": "Filtro de Bloom manipulado",
+    "estado_inicial": "filtro de 2048 bits, 4 hashes, 200 revisiones",
+    "mensaje_o_ataque": "un nodo envia el filtro con todos los bits a 1",
+    "resultado_esperado": "falsos positivos medidos dentro de +-0,005 del teorico: True; el filtro saturado 'contiene' una revision inexistente: True",
+    "resultado_obtenido": "falsos positivos medidos dentro de +-0,005 del teorico: True; el filtro saturado 'contiene' una revision inexistente: True",
+    "coincide": true,
+    "demuestra": "Un filtro de Bloom no prueba presencia (falsos positivos, 0.0104 medido, 0.0109 teorico) y quien lo emite puede mentir.",
+    "no_demuestra": "No evalua su utilidad como pista entre nodos honestos."
+   }
+  ]
+ },
+ "G5_sondas_contabilidad": {
+  "parametros": {
+   "ventana_tramas": 1024,
+   "tasa_muestreo": "1/16",
+   "token_bytes": 16,
+   "tag_bytes": 16,
+   "anillo_receptor": "65536 tokens x 16 B = 1 MiB por direccion",
+   "acuse_bytes_por_ventana": 62
+  },
+  "vector": {
+   "k_tok": "c1a7de2ef192484bfc53076bfef4b3cd558289c74ccd6a5b9d8892584dd91463",
+   "k_ack": "f1d6541c61691415c5c011900b4b33f9caa27b47ba44dc25f62fbd541f2c40ca",
+   "token_trama_5120": "6a4e404df3531ab1d458278abf48e760",
+   "semilla_muestra": "a725318625452c8b06a887666ce594ff3c23b18e33cfb6648ab63298a6bc2091",
+   "n_muestreadas": 74,
+   "tag_acuse": "abd3e7567b00861e1d4360281fce81e3"
+  },
+  "pruebas": [
+   {
+    "id": "G5-01",
+    "objetivo": "Acuse honesto sin perdidas",
+    "estado_inicial": "ventana de 1024 tramas",
+    "mensaje_o_ataque": "ninguno",
+    "resultado_esperado": "valido, perdida muestreada 0/74",
+    "resultado_obtenido": "valido, perdida muestreada 0/74",
+    "coincide": true,
+    "demuestra": "La verificacion del acuse de referencia acepta o rechaza asi; las perdidas son simuladas e independientes.",
+    "no_demuestra": "No mide un enlace real ni el coste en hardware de un MAC adicional por trama. No modela rafagas."
+   },
+   {
+    "id": "G5-02",
+    "objetivo": "Acuse honesto con 2 % de perdidas",
+    "estado_inicial": "ventana de 1024 tramas",
+    "mensaje_o_ataque": "ninguno",
+    "resultado_esperado": "valido",
+    "resultado_obtenido": "valido",
+    "coincide": true,
+    "demuestra": "La verificacion del acuse de referencia acepta o rechaza asi; las perdidas son simuladas e independientes.",
+    "no_demuestra": "No mide un enlace real ni el coste en hardware de un MAC adicional por trama. No modela rafagas. Resultado: valido, perdida muestreada 2/64 con perdida real 0.0205; una sola ventana no estima bien el 2 %."
+   },
+   {
+    "id": "G5-03",
+    "objetivo": "Receptor que declara tramas muestreadas que no recibio",
+    "estado_inicial": "2 % de perdidas",
+    "mensaje_o_ataque": "bitmap con todo a 1 y tokens inventados",
+    "resultado_esperado": "acuse invalido: ventana contada como perdida",
+    "resultado_obtenido": "acuse invalido: ventana contada como perdida",
+    "coincide": true,
+    "demuestra": "La verificacion del acuse de referencia acepta o rechaza asi; las perdidas son simuladas e independientes.",
+    "no_demuestra": "No mide un enlace real ni el coste en hardware de un MAC adicional por trama. No modela rafagas."
+   },
+   {
+    "id": "G5-04",
+    "objetivo": "Replay del acuse en otra ventana",
+    "estado_inicial": "acuse valido de la ventana 5",
+    "mensaje_o_ataque": "se presenta para la ventana 6",
+    "resultado_esperado": "acuse invalido: ventana contada como perdida",
+    "resultado_obtenido": "acuse invalido: ventana contada como perdida",
+    "coincide": true,
+    "demuestra": "La verificacion del acuse de referencia acepta o rechaza asi; las perdidas son simuladas e independientes.",
+    "no_demuestra": "No mide un enlace real ni el coste en hardware de un MAC adicional por trama. No modela rafagas."
+   },
+   {
+    "id": "G5-05",
+    "objetivo": "Replay del acuse en otra sesion de enlace",
+    "estado_inicial": "acuse valido",
+    "mensaje_o_ataque": "se presenta bajo otro Link_Session_ID",
+    "resultado_esperado": "acuse invalido: ventana contada como perdida",
+    "resultado_obtenido": "acuse invalido: ventana contada como perdida",
+    "coincide": true,
+    "demuestra": "La verificacion del acuse de referencia acepta o rechaza asi; las perdidas son simuladas e independientes.",
+    "no_demuestra": "No mide un enlace real ni el coste en hardware de un MAC adicional por trama. No modela rafagas."
+   },
+   {
+    "id": "G5-06",
+    "objetivo": "Bitmap manipulado conservando el tag",
+    "estado_inicial": "acuse honesto con perdidas",
+    "mensaje_o_ataque": "se marca como recibida una trama perdida",
+    "resultado_esperado": "acuse invalido: ventana contada como perdida",
+    "resultado_obtenido": "acuse invalido: ventana contada como perdida",
+    "coincide": true,
+    "demuestra": "La verificacion del acuse de referencia acepta o rechaza asi; las perdidas son simuladas e independientes.",
+    "no_demuestra": "No mide un enlace real ni el coste en hardware de un MAC adicional por trama. No modela rafagas."
+   },
+   {
+    "id": "G5-07",
+    "objetivo": "Receptor que descarta el 10 % del trafico",
+    "estado_inicial": "muestra revelada DESPUES de la ventana; 40 ventanas",
+    "mensaje_o_ataque": "el receptor no sabe que tramas se auditaran",
+    "resultado_esperado": "perdida estimada dentro de +-0,02 de la real: True",
+    "resultado_obtenido": "perdida estimada dentro de +-0,02 de la real: True",
+    "coincide": true,
+    "demuestra": "Sin conocer la muestra, el receptor no puede favorecer las tramas auditadas (estimada 0.1044, real 0.1004).",
+    "no_demuestra": "No mide un enlace real ni el coste en hardware de un MAC adicional por trama. No modela rafagas."
+   },
+   {
+    "id": "G5-08",
+    "objetivo": "Muestra revelada antes de tiempo",
+    "estado_inicial": "error del emisor: la semilla se conoce durante la ventana",
+    "mensaje_o_ataque": "el receptor protege solo las tramas muestreadas y descarta el 10 % del resto",
+    "resultado_esperado": "perdida estimada 0 con perdida real > 0,08: True",
+    "resultado_obtenido": "perdida estimada 0 con perdida real > 0,08: True",
+    "coincide": true,
+    "demuestra": "RIESGO: toda la garantia depende de que la semilla no se revele antes del fin de la ventana (estimada 0.0000, real 0.0939).",
+    "no_demuestra": "No mide un enlace real ni el coste en hardware de un MAC adicional por trama. No modela rafagas."
+   },
+   {
+    "id": "G5-09",
+    "objetivo": "Duplicados y contador",
+    "estado_inicial": "trama 5120 integra",
+    "mensaje_o_ataque": "la misma trama se presenta con otro contador",
+    "resultado_esperado": "token identico para el duplicado exacto: True; token distinto con otro contador: True",
+    "resultado_obtenido": "token identico para el duplicado exacto: True; token distinto con otro contador: True",
+    "coincide": true,
+    "demuestra": "La verificacion del acuse de referencia acepta o rechaza asi; las perdidas son simuladas e independientes.",
+    "no_demuestra": "El descarte de duplicados lo hace la ventana anti-replay del enlace, no probada aqui."
+   },
+   {
+    "id": "G5-10",
+    "objetivo": "Libros coherentes",
+    "estado_inicial": "A envio 100000 tramas a B",
+    "mensaje_o_ataque": "B declara 99990 recibidas, tolerancia 50",
+    "resultado_esperado": "coherente",
+    "resultado_obtenido": "coherente",
+    "coincide": true,
+    "demuestra": "La verificacion del acuse de referencia acepta o rechaza asi; las perdidas son simuladas e independientes.",
+    "no_demuestra": "No mide un enlace real ni el coste en hardware de un MAC adicional por trama. No modela rafagas."
+   },
+   {
+    "id": "G5-11",
+    "objetivo": "Receptor que declara de mas",
+    "estado_inicial": "A envio 100000",
+    "mensaje_o_ataque": "B declara 100500",
+    "resultado_esperado": "imposible: el receptor declara mas tramas de las enviadas",
+    "resultado_obtenido": "imposible: el receptor declara mas tramas de las enviadas",
+    "coincide": true,
+    "demuestra": "La verificacion del acuse de referencia acepta o rechaza asi; las perdidas son simuladas e independientes.",
+    "no_demuestra": "No mide un enlace real ni el coste en hardware de un MAC adicional por trama. No modela rafagas."
+   },
+   {
+    "id": "G5-12",
+    "objetivo": "Discrepancia entre libros",
+    "estado_inicial": "A envio 100000",
+    "mensaje_o_ataque": "B declara 90000",
+    "resultado_esperado": "discrepancia en el enlace: no se puede determinar que extremo miente ni si es perdida fisica",
+    "resultado_obtenido": "discrepancia en el enlace: no se puede determinar que extremo miente ni si es perdida fisica",
+    "coincide": true,
+    "demuestra": "La contabilidad localiza un enlace (un par de nodos), no un culpable.",
+    "no_demuestra": "No mide un enlace real ni el coste en hardware de un MAC adicional por trama. No modela rafagas."
+   },
+   {
+    "id": "G5-13",
+    "objetivo": "Perdida dentro de un nodo declarada como congestion",
+    "estado_inicial": "B recibe 100000, reenvia 90000, declara 10000 descartes por congestion",
+    "mensaje_o_ataque": "todos los libros cuadran",
+    "resultado_esperado": "coherente",
+    "resultado_obtenido": "coherente",
+    "coincide": true,
+    "demuestra": "RIESGO ABIERTO: un descarte malicioso declarado como congestion es indistinguible en la contabilidad.",
+    "no_demuestra": "No mide un enlace real ni el coste en hardware de un MAC adicional por trama. No modela rafagas."
+   },
+   {
+    "id": "G5-14",
+    "objetivo": "Nodo que no declara lo que descarta",
+    "estado_inicial": "B recibe 100000, reenvia 90000, declara 0 descartes",
+    "mensaje_o_ataque": "auditoria de conservacion con los libros de sus vecinos",
+    "resultado_esperado": "descuadre interno de 10000 tramas",
+    "resultado_obtenido": "descuadre interno de 10000 tramas",
+    "coincide": true,
+    "demuestra": "La verificacion del acuse de referencia acepta o rechaza asi; las perdidas son simuladas e independientes.",
+    "no_demuestra": "Requiere que un tercero reuna los libros firmados de todos los enlaces de B; ese mecanismo de recogida no esta especificado."
+   }
+  ]
+ },
+ "G6_identificadores": {
+  "formato": "Receiver_Session_ID (8) = BE16(Boot_Counter mod 65536) || 48 bits del DRBG; AAD = cabecera de 16 bytes",
+  "vector": {
+   "session_id": "00291882e579f61f",
+   "datagrama_ctr0": "00291882e579f61f0000000000000000ec5de2edfb40ae9cd04ad6e7c7258d6264dc14aa88c662dc42e61764a61c7524"
+  },
+  "colision_sin_comprobar_48_bits": [
+   {
+    "sesiones": 1000,
+    "prob": 1.7745804809862823e-09
+   },
+   {
+    "sesiones": 100000,
+    "prob": 1.7763232990227117e-05
+   },
+   {
+    "sesiones": 1000000,
+    "prob": 0.0017747782781698661
+   }
+  ],
+  "choque_con_sesion_obsoleta_de_un_par": {
+   "32 bits, 100000 obsoletas": 2.3283064365386963e-05,
+   "64 bits con prefijo de arranque": 0.0
+  },
+  "pruebas": [
+   {
+    "id": "G6-01",
+    "objetivo": "Datagrama con cabecera de 16 bytes",
+    "estado_inicial": "clave k_i2r de la ronda 1",
+    "mensaje_o_ataque": "ninguno",
+    "resultado_esperado": "ACEPTADO",
+    "resultado_obtenido": "ACEPTADO",
+    "coincide": true,
+    "demuestra": "El asignador de referencia cumple la propiedad por construccion ante ese generador adversario.",
+    "no_demuestra": "No prueba la implementacion de la tabla en hardware ni su comportamiento con concurrencia."
+   },
+   {
+    "id": "G6-02",
+    "objetivo": "Session_ID alterado",
+    "estado_inicial": "datagrama valido",
+    "mensaje_o_ataque": "un bit del identificador cambiado",
+    "resultado_esperado": "rechazado: tag",
+    "resultado_obtenido": "rechazado: tag",
+    "coincide": true,
+    "demuestra": "El asignador de referencia cumple la propiedad por construccion ante ese generador adversario.",
+    "no_demuestra": "No prueba la implementacion de la tabla en hardware ni su comportamiento con concurrencia."
+   },
+   {
+    "id": "G6-03",
+    "objetivo": "Generador que repite siempre el mismo valor",
+    "estado_inicial": "una sesion ya activa con ese identificador",
+    "mensaje_o_ataque": "se pide otro identificador",
+    "resultado_esperado": "ID_ALLOC_FAIL",
+    "resultado_obtenido": "ID_ALLOC_FAIL",
+    "coincide": true,
+    "demuestra": "El asignador nunca entrega un duplicado activo: ante un generador roto falla cerrado tras 8 intentos.",
+    "no_demuestra": "No prueba la implementacion de la tabla en hardware ni su comportamiento con concurrencia."
+   },
+   {
+    "id": "G6-04",
+    "objetivo": "Generador con ciclo de 3 valores",
+    "estado_inicial": "3 sesiones activas",
+    "mensaje_o_ataque": "cuarta peticion",
+    "resultado_esperado": "3 distintos: True|ID_ALLOC_FAIL",
+    "resultado_obtenido": "3 distintos: True|ID_ALLOC_FAIL",
+    "coincide": true,
+    "demuestra": "El asignador de referencia cumple la propiedad por construccion ante ese generador adversario.",
+    "no_demuestra": "No prueba la implementacion de la tabla en hardware ni su comportamiento con concurrencia."
+   },
+   {
+    "id": "G6-05",
+    "objetivo": "Mismo flujo aleatorio en dos arranques",
+    "estado_inicial": "arranques 41 y 42 con generador identico",
+    "mensaje_o_ataque": "1000 asignaciones en cada uno",
+    "resultado_esperado": "identificadores comunes: 0",
+    "resultado_obtenido": "identificadores comunes: 0",
+    "coincide": true,
+    "demuestra": "El prefijo de arranque impide por construccion reutilizar identificadores entre arranques consecutivos.",
+    "no_demuestra": "El prefijo se repite cada 65536 arranques."
+   },
+   {
+    "id": "G6-06",
+    "objetivo": "Cuarentena y expiracion",
+    "estado_inicial": "identificador cerrado en t=10",
+    "mensaje_o_ataque": "el generador lo vuelve a proponer en t=20 y en t=130",
+    "resultado_esperado": "en t=20 se evita: True; en t=130 se reutiliza: True",
+    "resultado_obtenido": "en t=20 se evita: True; en t=130 se reutiliza: True",
+    "coincide": true,
+    "demuestra": "El asignador de referencia cumple la propiedad por construccion ante ese generador adversario.",
+    "no_demuestra": "No prueba la implementacion de la tabla en hardware ni su comportamiento con concurrencia."
+   },
+   {
+    "id": "G6-07",
+    "objetivo": "Datagrama antiguo hacia un identificador reutilizado",
+    "estado_inicial": "identificador reasignado a una sesion con otra clave",
+    "mensaje_o_ataque": "llega un datagrama de la sesion anterior",
+    "resultado_esperado": "rechazado: tag",
+    "resultado_obtenido": "rechazado: tag",
+    "coincide": true,
+    "demuestra": "El asignador de referencia cumple la propiedad por construccion ante ese generador adversario.",
+    "no_demuestra": "No prueba la implementacion de la tabla en hardware ni su comportamiento con concurrencia."
+   },
+   {
+    "id": "G6-08",
+    "objetivo": "Limite del prefijo de arranque",
+    "estado_inicial": "arranques 41 y 65577 (41 + 65536)",
+    "mensaje_o_ataque": "mismo flujo aleatorio",
+    "resultado_esperado": "prefijos iguales: True",
+    "resultado_obtenido": "prefijos iguales: True",
+    "coincide": true,
+    "demuestra": "LIMITE DECLARADO: tras 65536 arranques el prefijo se repite; la unicidad vuelve a depender de la aleatoriedad.",
+    "no_demuestra": "No prueba la implementacion de la tabla en hardware ni su comportamiento con concurrencia."
+   }
+  ]
+ },
+ "G8_revision": {
+  "etiquetas": [
+   "KKUET-DRBG-v1",
+   "KKUET-SEEDFP-v1",
+   "KKUET-STCH-v1",
+   "KKUET-CKPT-v1",
+   "KKUET-LSID-v2",
+   "KKUET-REVCHAL-v1",
+   "KKUET-REVRESP-v1",
+   "KKUET-REVSUM-v1",
+   "KKUET-SACK-v1",
+   "KKUET-LEDGER-v1",
+   "KKUET-ROUTE-v3",
+   "KKUET-RBH-v3",
+   "KKUET-LSID-v1",
+   "KKUET-LINK-TH-v1",
+   "KKUET-LINK-AU-I",
+   "KKUET-LINK-AU-R"
+  ],
+  "pruebas": [
+   {
+    "id": "G8-01",
+    "objetivo": "Separacion de dominios",
+    "estado_inicial": "16 etiquetas de firma, hash y MAC",
+    "mensaje_o_ataque": "ninguno",
+    "resultado_esperado": "todas caben en 16 bytes: True; todas distintas: True; ninguna es prefijo de otra tras el relleno: True",
+    "resultado_obtenido": "todas caben en 16 bytes: True; todas distintas: True; ninguna es prefijo de otra tras el relleno: True",
+    "coincide": true,
+    "demuestra": "La comprobacion se cumple en el codigo de referencia.",
+    "no_demuestra": "No sustituye a una revision por terceros ni a un analisis formal."
+   },
+   {
+    "id": "G8-02",
+    "objetivo": "Block_Count no esta firmado",
+    "estado_inicial": "anuncio valido de 2 bloques",
+    "mensaje_o_ataque": "se cambia Block_Count a 1 sin recortar; y recortando",
+    "resultado_esperado": "R1 longitud/cabecera|R10 Next final != yo",
+    "resultado_obtenido": "R1 longitud/cabecera|R10 Next final != yo",
+    "coincide": true,
+    "demuestra": "Aunque Block_Count no entra en la firma, alterarlo no produce un anuncio aceptable.",
+    "no_demuestra": "No sustituye a una revision por terceros ni a un analisis formal."
+   },
+   {
+    "id": "G8-03",
+    "objetivo": "Flags no esta firmado",
+    "estado_inicial": "anuncio valido",
+    "mensaje_o_ataque": "Flags = 1",
+    "resultado_esperado": "R1 longitud/cabecera",
+    "resultado_obtenido": "R1 longitud/cabecera",
+    "coincide": true,
+    "demuestra": "Mientras Flags deba ser 0 no hay riesgo; cualquier uso futuro obliga a firmarlo.",
+    "no_demuestra": "No sustituye a una revision por terceros ni a un analisis formal."
+   },
+   {
+    "id": "G8-04",
+    "objetivo": "Longitudes de estructuras",
+    "estado_inicial": "estructuras de esta ronda",
+    "mensaje_o_ataque": "ninguno",
+    "resultado_esperado": "checkpoint 92, desafio 170, respuesta 269, libro 196, cabecera E2E 16",
+    "resultado_obtenido": "checkpoint 92, desafio 170, respuesta 269, libro 196, cabecera E2E 16",
+    "coincide": true,
+    "demuestra": "La comprobacion se cumple en el codigo de referencia.",
+    "no_demuestra": "No sustituye a una revision por terceros ni a un analisis formal."
+   }
+  ]
+ },
+ "resumen": {
+  "pruebas": 80,
+  "coinciden_con_lo_esperado": 80,
+  "por_grupo": {
+   "G1_entropia": "14/14",
+   "G4_estado": "17/17",
+   "G2_distance_bounding": "9/9",
+   "G3_frescura": "14/14",
+   "G5_sondas_contabilidad": "14/14",
+   "G6_identificadores": "8/8",
+   "G8_revision": "4/4"
+  },
+  "aviso": "'Coincide' significa que el resultado es el que la especificacion predice, incluidos los casos en que predice que el ataque FUNCIONA (riesgos abiertos)."
+ }
+}

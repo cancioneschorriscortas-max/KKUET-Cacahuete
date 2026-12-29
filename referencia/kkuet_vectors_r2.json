@@ -1,0 +1,645 @@
+{
+ "1_C1": {
+  "aad": "cabecera de 12 bytes: Receiver_Session_ID (4, BE) || Counter (8, BE)",
+  "dgram_ctr0": "112233440000000000000000ec5de2edfb40ae9cd04ad6e7c7258d623fa705e032387e825c287515141a21a8",
+  "dgram_ctr5": "11223344000000000000000528bfd9f51e1de813cc2476bc305e52b0a84bb18e556dca5d23200db9017c41c9",
+  "aead": {
+   "positivo ctr0": "ACEPTADO",
+   "Session_ID alterado (0x11223345)": "rechazado: tag",
+   "Counter alterado (0 -> 1)": "rechazado: tag",
+   "datagrama formato ronda 1 (AAD vacio)": "rechazado: tag",
+   "clave de la direccion contraria": "rechazado: tag",
+   "tag alterado": "rechazado: tag",
+   "datagrama de 27 bytes": "rechazado: longitud"
+  },
+  "secuencia_ventana": [
+   {
+    "caso": "primer datagrama",
+    "counter": 0,
+    "resultado": "aceptado",
+    "max": 0
+   },
+   {
+    "caso": "duplicado del primero",
+    "counter": 0,
+    "resultado": "rechazado: duplicado",
+    "max": 0
+   },
+   {
+    "caso": "en orden",
+    "counter": 1,
+    "resultado": "aceptado",
+    "max": 1
+   },
+   {
+    "caso": "salto adelante",
+    "counter": 5,
+    "resultado": "aceptado",
+    "max": 5
+   },
+   {
+    "caso": "desordenado dentro de ventana",
+    "counter": 3,
+    "resultado": "aceptado",
+    "max": 5
+   },
+   {
+    "caso": "duplicado del desordenado",
+    "counter": 3,
+    "resultado": "rechazado: duplicado",
+    "max": 5
+   },
+   {
+    "caso": "salto a 3000 (limpia la ventana)",
+    "counter": 3000,
+    "resultado": "aceptado",
+    "max": 3000
+   },
+   {
+    "caso": "limite inferior de ventana: max-2047",
+    "counter": 953,
+    "resultado": "aceptado",
+    "max": 3000
+   },
+   {
+    "caso": "fuera de ventana: max-2048",
+    "counter": 952,
+    "resultado": "rechazado: antiguo",
+    "max": 3000
+   },
+   {
+    "caso": "muy antiguo",
+    "counter": 2,
+    "resultado": "rechazado: antiguo",
+    "max": 3000
+   },
+   {
+    "caso": "falsificado con contador alto (no debe mover la ventana)",
+    "counter": 1000000000,
+    "resultado": "rechazado: tag",
+    "max": 3000
+   },
+   {
+    "caso": "sigue aceptando tras el falsificado",
+    "counter": 3001,
+    "resultado": "aceptado",
+    "max": 3001
+   },
+   {
+    "caso": "otra Session_ID",
+    "counter": 3002,
+    "resultado": "rechazado: sesion desconocida",
+    "max": 3001
+   },
+   {
+    "caso": "contador reservado 2^64-1",
+    "counter": 18446744073709551615,
+    "resultado": "rechazado: reservado",
+    "max": 3001
+   },
+   {
+    "caso": "avance exactamente de 2048",
+    "counter": 5049,
+    "resultado": "aceptado",
+    "max": 5049
+   },
+   {
+    "caso": "el anterior max queda fuera",
+    "counter": 3001,
+    "resultado": "rechazado: antiguo",
+    "max": 5049
+   },
+   {
+    "caso": "avance de 2047 y relleno hacia atras",
+    "counter": 7096,
+    "resultado": "aceptado",
+    "max": 7096
+   },
+   {
+    "caso": "hueco aun valido en ventana",
+    "counter": 5050,
+    "resultado": "aceptado",
+    "max": 7096
+   }
+  ],
+  "contraste_aleatorio": {
+   "semilla": 20261229,
+   "operaciones": 300000,
+   "aceptados": 215423,
+   "discrepancias": 0
+  }
+ },
+ "4_Ed25519": {
+  "bibliotecas": {
+   "OpenSSL": "cryptography (backend OpenSSL)",
+   "libsodium": "PyNaCl 1.6.2 (libsodium incluida)"
+  },
+  "referencia_KKUET_cumple_lo_esperado": true,
+  "vectores": [
+   {
+    "caso": "P0 firma valida",
+    "pk": "4e6008b01b74e49e38d8b11392bfaccc7b5bff86ca2048cbb0f783633a61e2dd",
+    "msg": "4b4b5545542045643235353139206e6567617469766520766563746f72",
+    "sig": "62856709f25c4a528e97ee53fc254ca16e48e6ec0f9e400cd78e6924679225e53f2d00e4083669efbbdec24ebc9d691356f9005d446585d79dcbbbc60f430201",
+    "esperado_KKUET": "OK",
+    "KKUET_ref": "OK",
+    "OpenSSL": "ACEPTA",
+    "libsodium": "ACEPTA"
+   },
+   {
+    "caso": "N1 mensaje alterado",
+    "pk": "4e6008b01b74e49e38d8b11392bfaccc7b5bff86ca2048cbb0f783633a61e2dd",
+    "msg": "4b4b5545542045643235353139206e6567617469766520766563746f7221",
+    "sig": "62856709f25c4a528e97ee53fc254ca16e48e6ec0f9e400cd78e6924679225e53f2d00e4083669efbbdec24ebc9d691356f9005d446585d79dcbbbc60f430201",
+    "esperado_KKUET": "rechazo",
+    "KKUET_ref": "V5 ecuacion (sin cofactor)",
+    "OpenSSL": "rechaza",
+    "libsodium": "rechaza"
+   },
+   {
+    "caso": "N2 S no canonico: S + L",
+    "pk": "4e6008b01b74e49e38d8b11392bfaccc7b5bff86ca2048cbb0f783633a61e2dd",
+    "msg": "4b4b5545542045643235353139206e6567617469766520766563746f72",
+    "sig": "62856709f25c4a528e97ee53fc254ca16e48e6ec0f9e400cd78e6924679225e52c01f64023997b47927bbaf19a97482856f9005d446585d79dcbbbc60f430211",
+    "esperado_KKUET": "rechazo",
+    "KKUET_ref": "V2 S >= L",
+    "OpenSSL": "rechaza",
+    "libsodium": "rechaza"
+   },
+   {
+    "caso": "N3 S = L sobre firma valida (S fuera de rango)",
+    "pk": "4e6008b01b74e49e38d8b11392bfaccc7b5bff86ca2048cbb0f783633a61e2dd",
+    "msg": "4b4b5545542045643235353139206e6567617469766520766563746f72",
+    "sig": "62856709f25c4a528e97ee53fc254ca16e48e6ec0f9e400cd78e6924679225e5edd3f55c1a631258d69cf7a2def9de1400000000000000000000000000000010",
+    "esperado_KKUET": "rechazo",
+    "KKUET_ref": "V2 S >= L",
+    "OpenSSL": "rechaza",
+    "libsodium": "rechaza"
+   },
+   {
+    "caso": "N4 A = identidad (orden 1), R = rB, S = r",
+    "pk": "0100000000000000000000000000000000000000000000000000000000000000",
+    "msg": "4b4b5545542045643235353139206e6567617469766520766563746f72",
+    "sig": "ce0835d5eef35d3d7194904428ab19ee30b76afce559883b3b3542994e42af45efcdab9078563412efcdab907856341200000000000000000000000000000000",
+    "esperado_KKUET": "rechazo",
+    "KKUET_ref": "V3 A: orden pequeno",
+    "OpenSSL": "ACEPTA",
+    "libsodium": "rechaza"
+   },
+   {
+    "caso": "N5 A de orden 8, mensaje buscado con k = 0 mod 8",
+    "pk": "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a",
+    "msg": "4b4b5545542045643235353139206e6567617469766520766563746f7205",
+    "sig": "ce0835d5eef35d3d7194904428ab19ee30b76afce559883b3b3542994e42af45efcdab9078563412efcdab907856341200000000000000000000000000000000",
+    "esperado_KKUET": "rechazo",
+    "KKUET_ref": "V3 A: orden pequeno",
+    "OpenSSL": "ACEPTA",
+    "libsodium": "rechaza"
+   },
+   {
+    "caso": "N6 R = identidad, firmante legitimo (S = k*a)",
+    "pk": "4e6008b01b74e49e38d8b11392bfaccc7b5bff86ca2048cbb0f783633a61e2dd",
+    "msg": "4b4b5545542045643235353139206e6567617469766520766563746f72",
+    "sig": "0100000000000000000000000000000000000000000000000000000000000000e43f6ee7e7682d5d340794160a0ce3ceb08c5b90562edeca38dc6caf7adb720e",
+    "esperado_KKUET": "rechazo",
+    "KKUET_ref": "V4 R: orden pequeno",
+    "OpenSSL": "ACEPTA",
+    "libsodium": "rechaza"
+   },
+   {
+    "caso": "N7 A = identidad en codificacion no canonica (y = p+1)",
+    "pk": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+    "msg": "4b4b5545542045643235353139206e6567617469766520766563746f72",
+    "sig": "ce0835d5eef35d3d7194904428ab19ee30b76afce559883b3b3542994e42af45efcdab9078563412efcdab907856341200000000000000000000000000000000",
+    "esperado_KKUET": "rechazo",
+    "KKUET_ref": "V3 A: codificacion invalida o no canonica",
+    "OpenSSL": "ACEPTA",
+    "libsodium": "rechaza"
+   },
+   {
+    "caso": "N8 R = identidad no canonica (y = p+1), firmante legitimo",
+    "pk": "4e6008b01b74e49e38d8b11392bfaccc7b5bff86ca2048cbb0f783633a61e2dd",
+    "msg": "4b4b5545542045643235353139206e6567617469766520766563746f72",
+    "sig": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f3c700f8c162c173009ff2bf722ecd567c43ff6351e33679085af71da395bdd09",
+    "esperado_KKUET": "rechazo",
+    "KKUET_ref": "V4 R: codificacion invalida o no canonica",
+    "OpenSSL": "rechaza",
+    "libsodium": "rechaza"
+   },
+   {
+    "caso": "N9 A = 'cero negativo' (x = 0 con bit de signo)",
+    "pk": "0100000000000000000000000000000000000000000000000000000000000080",
+    "msg": "4b4b5545542045643235353139206e6567617469766520766563746f72",
+    "sig": "ce0835d5eef35d3d7194904428ab19ee30b76afce559883b3b3542994e42af45efcdab9078563412efcdab907856341200000000000000000000000000000000",
+    "esperado_KKUET": "rechazo",
+    "KKUET_ref": "V3 A: codificacion invalida o no canonica",
+    "OpenSSL": "ACEPTA",
+    "libsodium": "rechaza"
+   },
+   {
+    "caso": "N10 A fuera de la curva (y = 2)",
+    "pk": "0200000000000000000000000000000000000000000000000000000000000000",
+    "msg": "4b4b5545542045643235353139206e6567617469766520766563746f72",
+    "sig": "62856709f25c4a528e97ee53fc254ca16e48e6ec0f9e400cd78e6924679225e53f2d00e4083669efbbdec24ebc9d691356f9005d446585d79dcbbbc60f430201",
+    "esperado_KKUET": "rechazo",
+    "KKUET_ref": "V3 A: codificacion invalida o no canonica",
+    "OpenSSL": "rechaza",
+    "libsodium": "rechaza"
+   },
+   {
+    "caso": "N11 R fuera de la curva",
+    "pk": "4e6008b01b74e49e38d8b11392bfaccc7b5bff86ca2048cbb0f783633a61e2dd",
+    "msg": "4b4b5545542045643235353139206e6567617469766520766563746f72",
+    "sig": "02000000000000000000000000000000000000000000000000000000000000003f2d00e4083669efbbdec24ebc9d691356f9005d446585d79dcbbbc60f430201",
+    "esperado_KKUET": "rechazo",
+    "KKUET_ref": "V4 R: codificacion invalida o no canonica",
+    "OpenSSL": "rechaza",
+    "libsodium": "rechaza"
+   },
+   {
+    "caso": "N12 firma de 63 bytes",
+    "pk": "4e6008b01b74e49e38d8b11392bfaccc7b5bff86ca2048cbb0f783633a61e2dd",
+    "msg": "4b4b5545542045643235353139206e6567617469766520766563746f72",
+    "sig": "62856709f25c4a528e97ee53fc254ca16e48e6ec0f9e400cd78e6924679225e53f2d00e4083669efbbdec24ebc9d691356f9005d446585d79dcbbbc60f4302",
+    "esperado_KKUET": "rechazo",
+    "KKUET_ref": "V1 longitud",
+    "OpenSSL": "rechaza",
+    "libsodium": "rechaza (ValueError)"
+   },
+   {
+    "caso": "N13 firma de 65 bytes",
+    "pk": "4e6008b01b74e49e38d8b11392bfaccc7b5bff86ca2048cbb0f783633a61e2dd",
+    "msg": "4b4b5545542045643235353139206e6567617469766520766563746f72",
+    "sig": "62856709f25c4a528e97ee53fc254ca16e48e6ec0f9e400cd78e6924679225e53f2d00e4083669efbbdec24ebc9d691356f9005d446585d79dcbbbc60f43020100",
+    "esperado_KKUET": "rechazo",
+    "KKUET_ref": "V1 longitud",
+    "OpenSSL": "rechaza",
+    "libsodium": "rechaza (ValueError)"
+   },
+   {
+    "caso": "N14 clave publica de 31 bytes",
+    "pk": "4e6008b01b74e49e38d8b11392bfaccc7b5bff86ca2048cbb0f783633a61e2",
+    "msg": "4b4b5545542045643235353139206e6567617469766520766563746f72",
+    "sig": "62856709f25c4a528e97ee53fc254ca16e48e6ec0f9e400cd78e6924679225e53f2d00e4083669efbbdec24ebc9d691356f9005d446585d79dcbbbc60f430201",
+    "esperado_KKUET": "rechazo",
+    "KKUET_ref": "V1 longitud",
+    "OpenSSL": "rechaza (ValueError)",
+    "libsodium": "rechaza (ValueError)"
+   },
+   {
+    "caso": "N15 A de orden mixto (A + T8), k != 0 mod 8: valida solo con cofactor",
+    "pk": "8669c03856d78f4e3d344bd76a1e39ff4dcafec2f344863c11cf724972412dcc",
+    "msg": "4b4b5545542045643235353139206e6567617469766520766563746f7200",
+    "sig": "ce0835d5eef35d3d7194904428ab19ee30b76afce559883b3b3542994e42af454e46e5a2679b5cefd04cdeefad1f3bc268e0041166e97266b1878b5be89f5b05",
+    "esperado_KKUET": "rechazo",
+    "KKUET_ref": "V3 A: componente de torsion",
+    "OpenSSL": "rechaza",
+    "libsodium": "rechaza"
+   },
+   {
+    "caso": "N16 A de orden mixto (A + T8), k = 0 mod 8: valida tambien sin cofactor",
+    "pk": "8669c03856d78f4e3d344bd76a1e39ff4dcafec2f344863c11cf724972412dcc",
+    "msg": "4b4b5545542045643235353139206e6567617469766520766563746f720c",
+    "sig": "ce0835d5eef35d3d7194904428ab19ee30b76afce559883b3b3542994e42af45255c9038428ecf60af79d3764a285c88a65302bcbc0dbc5c238338cc118f3c00",
+    "esperado_KKUET": "rechazo",
+    "KKUET_ref": "V3 A: componente de torsion",
+    "OpenSSL": "ACEPTA",
+    "libsodium": "ACEPTA"
+   },
+   {
+    "caso": "N17 R de orden mixto (rB + T8): valida solo con cofactor",
+    "pk": "4e6008b01b74e49e38d8b11392bfaccc7b5bff86ca2048cbb0f783633a61e2dd",
+    "msg": "4b4b5545542045643235353139206e6567617469766520766563746f72",
+    "sig": "11cafa6189fadaeb44521804c87f0e5cbc49236185e67e41742c3dbcfc553d9291d118ba20be1194f0c3184397977eaf60817d6535b8515743eb0c890b06de08",
+    "esperado_KKUET": "rechazo",
+    "KKUET_ref": "V5 ecuacion (sin cofactor)",
+    "OpenSSL": "rechaza",
+    "libsodium": "rechaza"
+   }
+  ]
+ },
+ "2_C2_adyacencia": {
+  "nota_lsid": "Link_Session_ID = SHA-256('KKUET-LSID-v1'||0x000000 || transcript_hash_enlace)[0:16]; en estos vectores transcript_hash = SHA-256(etiqueta ASCII)",
+  "lsid_AB": "a14299e364608dd85b2f01e3ec6e6a43",
+  "lsid_BC": "2ce75abcba6db320677295db30bda892",
+  "switch_ids": {
+   "A": "c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922",
+   "B": "c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3",
+   "C": "07ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2",
+   "M": "07a252767c1f38979aafe077e53bae427ca249adbc21bf3db233104b8437da09",
+   "X": "567b3aad8e9c6acbac1f999475a3f385ba8da60918b833239f8db124bb85d908",
+   "Y": "4b76d37ce2c8fb4d82e7eff8048b5ea222533554aafb9daae73139c8b92c876e"
+  },
+  "bloque0": {
+   "sig_input": "4b4b5545542d524f5554452d76320000c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e92200000000000000070102000000000000000000000000000000000000000000000000000000000000000000c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3a14299e364608dd85b2f01e3ec6e6a43000000c80000",
+   "firma": "6719d2a08e7f8b5d8e5c7d439f50895fd88445966a73b6940172855d203c3e10d887b18bae13a7e5fb5448fc8cf175d24e20cea5e8efd73aedb0eacfcbe80b09"
+  },
+  "bloque1": {
+   "prev_block_hash": "ffeda747021fcbdfcc45d4d4ccedf0cdf662da78d6e4ab8442849dea98dbac2c",
+   "sig_input": "4b4b5545542d524f5554452d76320000c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e9220000000000000007010201ffeda747021fcbdfcc45d4d4ccedf0cdf662da78d6e4ab8442849dea98dbac2cc8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf307ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe22ce75abcba6db320677295db30bda89200c8019000c8",
+   "firma": "4f3e5e5604c7d43d20b8243abe3b564c79362b165cdec9feeda2976ae9cae7357abbb999c434187395ece6c748ee9116891c630f031b179dbc4017f5d667690f"
+  },
+  "wire_A_a_B": "c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922000000000000000701020100c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3a14299e364608dd85b2f01e3ec6e6a43000000c800006719d2a08e7f8b5d8e5c7d439f50895fd88445966a73b6940172855d203c3e10d887b18bae13a7e5fb5448fc8cf175d24e20cea5e8efd73aedb0eacfcbe80b09",
+  "wire_B_a_C": "c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922000000000000000701020200c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3a14299e364608dd85b2f01e3ec6e6a43000000c800006719d2a08e7f8b5d8e5c7d439f50895fd88445966a73b6940172855d203c3e10d887b18bae13a7e5fb5448fc8cf175d24e20cea5e8efd73aedb0eacfcbe80b09c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf307ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe22ce75abcba6db320677295db30bda89200c8019000c84f3e5e5604c7d43d20b8243abe3b564c79362b165cdec9feeda2976ae9cae7357abbb999c434187395ece6c748ee9116891c630f031b179dbc4017f5d667690f",
+  "len_bloque": 150,
+  "len_sig_input": 177,
+  "pruebas": {
+   "01 B verifica A->B": "OK metrica=200",
+   "02 C verifica B->C": "OK metrica=601",
+   "03 bloque de B ligado a una sesion de enlace anterior": "R12 Link_Session_ID != sesion de enlace actual",
+   "04 nodo remoto M (certificado valido) extiende el bloque de A dirigido a B": "R4 Signer[i] != Next[i-1]",
+   "05 COLUSION: X e Y declaran un enlace inexistente con coste 1": "OK metrica=101",
+   "06 rele externo sin claves entre A y B (misma cadena que 01)": "OK metrica=200"
+  }
+ },
+ "3_C2_frescura": {
+  "T_REFRESH_s": 60,
+  "T_VALID_s": 180,
+  "T_MIN_INCREMENTO_s": 15,
+  "next_seq": [
+   {
+    "antes": [
+     7,
+     1
+    ],
+    "despues": [
+     7,
+     2
+    ]
+   },
+   {
+    "antes": [
+     7,
+     65534
+    ],
+    "despues": [
+     7,
+     65535
+    ]
+   },
+   {
+    "antes": [
+     7,
+     65535
+    ],
+    "despues": [
+     8,
+     1
+    ]
+   }
+  ],
+  "duracion_epoca_dias": {
+   "refresco_normal": 45.51,
+   "peor_caso_forzado": 11.38
+  },
+  "secuencia": [
+   {
+    "caso": "primer anuncio",
+    "epoca": 7,
+    "seq": 100,
+    "t": 0,
+    "resultado": "aceptado: primer anuncio"
+   },
+   {
+    "caso": "misma secuencia, bloque antiguo con metrica favorable, t=50 (RIESGO ABIERTO)",
+    "epoca": 7,
+    "seq": 100,
+    "t": 50,
+    "resultado": "aceptado: misma secuencia en plazo"
+   },
+   {
+    "caso": "origen refresca: seq 101",
+    "epoca": 7,
+    "seq": 101,
+    "t": 60,
+    "resultado": "aceptado: secuencia nueva"
+   },
+   {
+    "caso": "anuncio antiguo seq 100 tras ver 101",
+    "epoca": 7,
+    "seq": 100,
+    "t": 61,
+    "resultado": "rechazado: secuencia antigua"
+   },
+   {
+    "caso": "seq 101 en el limite exacto t=60+180",
+    "epoca": 7,
+    "seq": 101,
+    "t": 240,
+    "resultado": "aceptado: misma secuencia en plazo"
+   },
+   {
+    "caso": "seq 101 un segundo despues del limite",
+    "epoca": 7,
+    "seq": 101,
+    "t": 241,
+    "resultado": "rechazado: caducado"
+   },
+   {
+    "caso": "particion: sin secuencias nuevas, seq 101 a t=1000",
+    "epoca": 7,
+    "seq": 101,
+    "t": 1000,
+    "resultado": "rechazado: caducado"
+   },
+   {
+    "caso": "fin de particion: llega seq 115",
+    "epoca": 7,
+    "seq": 115,
+    "t": 1001,
+    "resultado": "aceptado: secuencia nueva"
+   },
+   {
+    "caso": "reinicio del origen: epoca 8, seq 1",
+    "epoca": 8,
+    "seq": 1,
+    "t": 1100,
+    "resultado": "aceptado: epoca nueva"
+   },
+   {
+    "caso": "repeticion de anuncio de la epoca 7 con seq alta",
+    "epoca": 7,
+    "seq": 65000,
+    "t": 1101,
+    "resultado": "rechazado: epoca antigua"
+   },
+   {
+    "caso": "seq 65535 de la epoca 8",
+    "epoca": 8,
+    "seq": 65535,
+    "t": 1200,
+    "resultado": "aceptado: secuencia nueva"
+   },
+   {
+    "caso": "agotamiento: epoca 9, seq 1",
+    "epoca": 9,
+    "seq": 1,
+    "t": 1260,
+    "resultado": "aceptado: epoca nueva"
+   },
+   {
+    "caso": "RECEPTOR REINICIADO (sin estado): acepta anuncio antiguo de la epoca 7 (RIESGO ABIERTO)",
+    "epoca": 7,
+    "seq": 65000,
+    "t": 0,
+    "resultado": "aceptado: primer anuncio"
+   },
+   {
+    "caso": "...hasta que un vecino honesto le entrega la epoca 9",
+    "epoca": 9,
+    "seq": 1,
+    "t": 5,
+    "resultado": "aceptado: epoca nueva"
+   },
+   {
+    "caso": "...y entonces la epoca 7 queda rechazada",
+    "epoca": 7,
+    "seq": 65000,
+    "t": 6,
+    "resultado": "rechazado: epoca antigua"
+   }
+  ]
+ },
+ "5_R1R2": {
+  "sondas": [
+   {
+    "caso": "receptor honesto, sin perdidas",
+    "sondas": 4096,
+    "contadas_perdidas": 0,
+    "acuses_invalidos": 0,
+    "penalizacion_sonda": 0
+   },
+   {
+    "caso": "receptor honesto, 0,5 % de perdidas",
+    "sondas": 4096,
+    "contadas_perdidas": 23,
+    "acuses_invalidos": 0,
+    "penalizacion_sonda": 50
+   },
+   {
+    "caso": "receptor honesto, 2 % de perdidas",
+    "sondas": 4096,
+    "contadas_perdidas": 83,
+    "acuses_invalidos": 0,
+    "penalizacion_sonda": 200
+   },
+   {
+    "caso": "receptor con 2 % de perdidas que declara haberlo recibido todo",
+    "sondas": 4096,
+    "contadas_perdidas": 4096,
+    "acuses_invalidos": 16,
+    "penalizacion_sonda": 200
+   },
+   {
+    "caso": "receptor sin perdidas que 'miente' declarando todo recibido (es verdad)",
+    "sondas": 4096,
+    "contadas_perdidas": 0,
+    "acuses_invalidos": 0,
+    "penalizacion_sonda": 0
+   }
+  ],
+  "coste_vista_emisor": [
+   {
+    "caso": "8 fibras, RTT 40 us, receptor declara penalizacion 0, sonda mide 2 %",
+    "sin_sonda": 100,
+    "con_sonda": 300
+   }
+  ],
+  "latencia": [
+   {
+    "caso": "enlace estable",
+    "muestras_us": [
+     40,
+     41,
+     40,
+     42,
+     40,
+     41,
+     40,
+     40
+    ],
+    "RTT_us": 40
+   },
+   {
+    "caso": "una muestra retrasada por el vecino",
+    "muestras_us": [
+     40,
+     41,
+     9000,
+     42,
+     40,
+     41,
+     40,
+     40
+    ],
+    "RTT_us": 40
+   },
+   {
+    "caso": "el vecino retrasa todas las respuestas 5 ms",
+    "muestras_us": [
+     5040,
+     5041,
+     5040,
+     5042,
+     5040,
+     5041,
+     5040,
+     5040
+    ],
+    "RTT_us": 5040
+   },
+   {
+    "caso": "el vecino declara 10 ms de tiempo de respuesta (campo ignorado)",
+    "muestras_us": [
+     40,
+     41,
+     40,
+     42,
+     40,
+     41,
+     40,
+     40
+    ],
+    "RTT_us": 40
+   }
+  ],
+  "linea_base": {
+   "RTT_puesta_en_servicio_us": 40,
+   "tolerancia_us": 2,
+   "casos": [
+    {
+     "caso": "igual a la puesta en servicio",
+     "RTT_us": 40,
+     "alarma": false
+    },
+    {
+     "caso": "dentro de tolerancia",
+     "RTT_us": 42,
+     "alarma": false
+    },
+    {
+     "caso": "rele o desvio que anade 300 m",
+     "RTT_us": 43,
+     "alarma": true
+    },
+    {
+     "caso": "ruta desviada 20 km",
+     "RTT_us": 240,
+     "alarma": true
+    }
+   ]
+  },
+  "verosimilitud": [
+   {
+    "caso": "vecino declara RX en fibras que no transmito",
+    "utiles": 4,
+    "inverosimil": "0xf0"
+   },
+   {
+    "caso": "coherente",
+    "utiles": 6,
+    "inverosimil": "0x0"
+   }
+  ]
+ }
+}

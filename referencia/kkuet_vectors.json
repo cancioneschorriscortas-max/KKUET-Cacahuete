@@ -1,0 +1,234 @@
+{
+ "C1": {
+  "protocol": "Noise_IK_25519_ChaChaPoly_SHA256",
+  "prologue_ascii": "KKUET-E2E-v1",
+  "init_static_priv": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "init_static_pub": "8f40c5adb68f25624ae5b214ea767a6ec94d829d3d7b5e1ad1ba6f3e2138285f",
+  "init_eph_priv": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+  "init_eph_pub": "358072d6365880d1aeea329adf9121383851ed21a28e3b75e965d0d2cd166254",
+  "resp_static_priv": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f",
+  "resp_static_pub": "79a631eede1bf9c98f12032cdeadd0e7a079398fc786b88cc846ec89af85a51a",
+  "resp_eph_priv": "606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f",
+  "resp_eph_pub": "675dd574ed7789310b3d2e7681f3790b466c773b1521fecf36577958371ea52f",
+  "msg1": "358072d6365880d1aeea329adf9121383851ed21a28e3b75e965d0d2cd1662547e9232488899909b08d1fa72a80e3d522f7bf021397325c4e2fb1e9593dd7da1baebdd959fca32328401a39277bbf70d23d1e8016b5686695f1f241f0373436f",
+  "msg2": "675dd574ed7789310b3d2e7681f3790b466c773b1521fecf36577958371ea52f00d2653f21bb6dde09eed5b4984bb717",
+  "h_final": "47843b049aaeb868d357204524c43e16070690a09fd03a31cddee3ed4abb1da0",
+  "ck_final": "b8d4266e55e1004345bdcf7444572b01e84d72b4c9671593cceebad2a209025a",
+  "k_i2r": "c1cbb8402738c6866b9d0c89129a00c7fc69e9bd24e8425cc858e2bd04998cb1",
+  "k_r2i": "9481efba48adbb979eca192f382aec02e21c625568149ec9d6d9438326a8710a",
+  "ems_ext": "8268b816cee8051b211f971fdd8ca6c347c7d64db0827c4803923b51b25fbbc1",
+  "export_example_ext": "1eb742e4bce7d41d127dac6fb7e5a80531e6e90b670549672740424707acf458",
+  "dgram_i2r_ctr0": "112233440000000000000000ec5de2edfb40ae9cd04ad6e7c7258d627d7fa3d28b58aec04a3cb7694aeb50be",
+  "dgram_i2r_ctr5": "11223344000000000000000528bfd9f51e1de813cc2476bc305e52b00e4cb6ef9228331825e39871d2e42ae7",
+  "dgram_r2i_ctr0": "556677880000000000000000846b12959b99f740e3239f7cf0ca273a57afd9b48bd0b7bfb193ccb4f8",
+  "negativos": {
+   "contador_alterado": "rechazado",
+   "clave_direccion_contraria": "rechazado",
+   "clave_derivada_de_h_coincide_con_Split": false
+  },
+  "contraste_noiseprotocol": {
+   "msg1_igual": true,
+   "msg2_igual": true,
+   "h_igual": true,
+   "k_i2r_igual": true,
+   "k_r2i_igual": true
+  }
+ },
+ "C2": {
+  "nodos": {
+   "A": {
+    "seed": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "pk_id": "bc7cbcb5636375fa1d82434d466724d92377f53b980695dd49d26d0ce12205a5",
+    "switch_id": "c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922"
+   },
+   "B": {
+    "seed": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "pk_id": "55154f42065ea5a1bea05463826be2684eb92df92c100027aabaae57ca554207",
+    "switch_id": "c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3"
+   },
+   "C": {
+    "seed": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "pk_id": "d404bc44565aedbb899150e5b0b3b32b9441bf0cb7884c33130da8dbc27dd2cf",
+    "switch_id": "07ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe2"
+   },
+   "M": {
+    "seed": "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4",
+    "pk_id": "ed3234b276d4ceda57d59bad14fbaf5a773c0f318c999de3a60d53c5a5b34c05",
+    "switch_id": "07a252767c1f38979aafe077e53bae427ca249adbc21bf3db233104b8437da09"
+   }
+  },
+  "target_epoch": 7,
+  "route_seqno": 258,
+  "bloque0": {
+   "sig_input": "4b4b5545542d524f5554452d76310000c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e92200000000000000070102000000000000000000000000000000000000000000000000000000000000000000c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3000000c80000",
+   "prev_block_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+   "firma": "fe5b5ec89d0e22d7c4a8234092ec2a1aab1db59b87b3bfbe4c78aa6e9f285fc6aaebf02567beb1d982bb58069dba330af6915db3b3082f3f224f06dbec13e904"
+  },
+  "bloque1": {
+   "sig_input": "4b4b5545542d524f5554452d76310000c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e9220000000000000007010201a25af23754e1652ba0e20a51ce977d0c1140cf48fb611380b8b6869f4dda353dc8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf307ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe200c8019000c8",
+   "prev_block_hash": "a25af23754e1652ba0e20a51ce977d0c1140cf48fb611380b8b6869f4dda353d",
+   "firma": "625f852edbddb2fc19e71318ae7166de2d0bb776f760f9a6aa26ffb0a842d04cec0c002aa78829fcd91a760590b924614662d36d3a70bf5db390186ec8f1a40b"
+  },
+  "wire_A_a_B": "c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922000000000000000701020100c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3000000c80000fe5b5ec89d0e22d7c4a8234092ec2a1aab1db59b87b3bfbe4c78aa6e9f285fc6aaebf02567beb1d982bb58069dba330af6915db3b3082f3f224f06dbec13e904",
+  "wire_B_a_C": "c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922000000000000000701020200c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3000000c80000fe5b5ec89d0e22d7c4a8234092ec2a1aab1db59b87b3bfbe4c78aa6e9f285fc6aaebf02567beb1d982bb58069dba330af6915db3b3082f3f224f06dbec13e904c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf307ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe200c8019000c8625f852edbddb2fc19e71318ae7166de2d0bb776f760f9a6aa26ffb0a842d04cec0c002aa78829fcd91a760590b924614662d36d3a70bf5db390186ec8f1a40b",
+  "len_wire_A_a_B": 178,
+  "len_wire_B_a_C": 312,
+  "len_sig_input": 161,
+  "pruebas": {
+   "01 B verifica A->B (coste local B->A = 200)": "OK metrica=200",
+   "02 C verifica B->C (coste local C->B = 401)": "OK metrica=601",
+   "03 truncado: M extiende bloque0 (Next=B)": "R4 Signer[i] != Next[i-1]",
+   "04 reenvio a otro destinatario (M recibe lo dirigido a C)": "R10 Next final != yo",
+   "05 C recibe de M la cadena firmada por B": "R11 ultimo firmante != vecino",
+   "06 recombinacion: bloque1 de seqno+1 sobre bloque0 de seqno": "R9 firma bloque 1",
+   "07 cambio de epoca en cabecera": "R9 firma bloque 0",
+   "08 B declara Out_Cost=1 (A declaro 200)": "OK metrica=601",
+   "09 B firma Cumulative=5 incoherente": "R7 acumulado",
+   "10 bit alterado en In_Cost del bloque 0": "R9 firma bloque 0",
+   "11 ciclo: B recibe cadena que ya contiene a B": "R5 ciclo",
+   "12 retraccion: B con Out_Cost=0xFFFF": "OK metrica=65535",
+   "13 saturacion 65534 + 10": "OK metrica=65535",
+   "14 longitud truncada en 1 byte": "R1 longitud/cabecera"
+  }
+ },
+ "R1R2": [
+  {
+   "caso": "8 fibras, RTT 40 us, sin penalizacion",
+   "args": [
+    "0xff",
+    "0xff",
+    "0x0",
+    40,
+    0
+   ],
+   "coste": 100
+  },
+  {
+   "caso": "8 TX, 6 RX bloqueadas",
+   "args": [
+    "0xff",
+    "0x3f",
+    "0x0",
+    40,
+    0
+   ],
+   "coste": 133
+  },
+  {
+   "caso": "8 TX, 8 RX, 2 degradadas",
+   "args": [
+    "0xff",
+    "0xff",
+    "0x3",
+    40,
+    0
+   ],
+   "coste": 133
+  },
+  {
+   "caso": "emisor declara 8 TX, receptor solo ve 1",
+   "args": [
+    "0xff",
+    "0x1",
+    "0x0",
+    40,
+    0
+   ],
+   "coste": 800
+  },
+  {
+   "caso": "0 fibras utiles",
+   "args": [
+    "0xff",
+    "0x0",
+    "0x0",
+    40,
+    0
+   ],
+   "coste": 65535
+  },
+  {
+   "caso": "3 fibras (800/3)",
+   "args": [
+    "0x7",
+    "0x7",
+    "0x0",
+    999,
+    0
+   ],
+   "coste": 266
+  },
+  {
+   "caso": "1 fibra, RTT 1000 us, penalizacion 200",
+   "args": [
+    "0x1",
+    "0x1",
+    "0x0",
+    1000,
+    200
+   ],
+   "coste": 1001
+  },
+  {
+   "caso": "1 fibra, RTT 70 s (saturacion)",
+   "args": [
+    "0x1",
+    "0x1",
+    "0x0",
+    70000000,
+    0
+   ],
+   "coste": 65534
+  },
+  {
+   "caso": "64 fibras",
+   "args": [
+    "0xffffffffffffffff",
+    "0xffffffffffffffff",
+    "0x0",
+    0,
+    0
+   ],
+   "coste": 12
+  },
+  {
+   "caso": "direccion contraria sin fibras utiles",
+   "args": [
+    "0xff",
+    "0xff",
+    "0x0",
+    40,
+    0,
+    0
+   ],
+   "coste": 65535
+  }
+ ],
+ "R1R2_efectivo": [
+  {
+   "vista_emisor": 100,
+   "vista_receptor": 100,
+   "efectivo": 100
+  },
+  {
+   "vista_emisor": 1,
+   "vista_receptor": 100,
+   "efectivo": 100
+  },
+  {
+   "vista_emisor": 100,
+   "vista_receptor": 1,
+   "efectivo": 100
+  },
+  {
+   "vista_emisor": 100,
+   "vista_receptor": 65535,
+   "efectivo": 65535
+  },
+  {
+   "vista_emisor": 65535,
+   "vista_receptor": 100,
+   "efectivo": 65535
+  }
+ ]
+}

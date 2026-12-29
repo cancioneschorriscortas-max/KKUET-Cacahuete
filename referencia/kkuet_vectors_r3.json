@@ -1,0 +1,282 @@
+{
+ "2_link_session": {
+  "iniciador": "A",
+  "respondedor": "B",
+  "HELLO_I": "01030001c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e9220000000000000029101112131415161718191a1b1c1d1e1f493e82fc74464a59268817623d2053c5eb8e2cc4a988b4fee179ec6b010d531d",
+  "HELLO_R": "02030004c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf30000000000000011303132333435363738393a3b3c3d3e3f605a725d2a4adfeeb1a29e17edd621c1b7593ee8cdbc44ac6c4ab6e2f805d23c",
+  "TH": "08dfab0b4e6849ee17e19885a08e09ae430e863c75636e2750c52774cc425552",
+  "AUTH_I": "7c85e54633efaa30879f92a9b147680429168b80333600f6ffc278ee81557aea9afcf8fce33fd3fb061bc94a1d36479f64e3db0f83d77d6507d95f5aa51fe90d",
+  "AUTH_R": "fad09e2eea17ad7b3bb9309aba26e524dea0d958b694c1974cb88113c20036008470eeca99562d7368aac53dc0ea9b96d0f43412333ea1a8cc3ab9dafb8aaa0d",
+  "dh": "c6dea8dd115ef27b7e0953539b2b19e59b7abf3ffd57985ec76de86ec31d1b42",
+  "k_i2r": "52a31969bcdefc6ce2f3e6e5ab1ad2d6c547fae946d6d9a55e40d71f2efeffb9",
+  "k_r2i": "138a2e58fbcd21514dda8485d4f3347f85735f6cca375030b0e99806b4b21851",
+  "CONFIRM_I": "5bfbc479c0164a0121a958dcccb2b6be0a1912a93799480374218988a53f8c7c",
+  "CONFIRM_R": "1cd27729161cbe3910a48de843fdf56d18374ed2359ffaa4d8494544d4af4be6",
+  "LSID": "081252f8154931b84c800214f74379b2",
+  "entradas": {
+   "A_port": 1,
+   "B_port": 4,
+   "A_boot": 41,
+   "B_boot": 17,
+   "A_nonce": "101112131415161718191a1b1c1d1e1f",
+   "B_nonce": "303132333435363738393a3b3c3d3e3f",
+   "A_eph_priv": "808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f",
+   "B_eph_priv": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf",
+   "A_eph_pub": "493e82fc74464a59268817623d2053c5eb8e2cc4a988b4fee179ec6b010d531d",
+   "B_eph_pub": "605a725d2a4adfeeb1a29e17edd621c1b7593ee8cdbc44ac6c4ab6e2f805d23c",
+   "A_switch_id": "c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922",
+   "B_switch_id": "c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3",
+   "A_pk_id": "bc7cbcb5636375fa1d82434d466724d92377f53b980695dd49d26d0ce12205a5",
+   "B_pk_id": "55154f42065ea5a1bea05463826be2684eb92df92c100027aabaae57ca554207"
+  },
+  "pruebas": {
+   "01 AUTH_I verifica sobre TH": true,
+   "02 AUTH_R verifica sobre TH": true,
+   "03 AUTH_I no vale como AUTH_R (separacion de dominio)": false,
+   "04 reinicio de A con el MISMO nonce y efimera (fallo del RNG), Boot_Counter 41->42: LSID distinto": true,
+   "04b LSID tras reinicio": "a601c20e10a37b0286458042fcf65fc9",
+   "05 sesion nueva (nonce de A distinto): LSID distinto": true,
+   "06 enlace paralelo (otro puerto de A): LSID distinto": true,
+   "07 HELLO_R con Switch_ID sustituido: A rechaza AUTH_R (B firmo otro TH)": true,
+   "08 M reutiliza AUTH_R de B bajo su identidad: rechazado": true,
+   "09 ambos extremos derivan las mismas claves (DH simetrico)": true
+  }
+ },
+ "1_contenido_unico": {
+  "len_bloque": 152,
+  "len_sig_input": 179,
+  "target_epoch": 176093659136,
+  "route_seqno": 258,
+  "lsid": {
+   "AB": "081252f8154931b84c800214f74379b2",
+   "BC": "4318866107bd3bc76a765d799d667b4c"
+  },
+  "wire_B_a_C_rev0": "c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922000000290000000001020200c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3081252f8154931b84c800214f74379b20000000000c800000076d5ba145370923250b4e6fd345dcc17f7b24865187d468c1583eec76e6b5f37552d2177d3ce05101f6de2b3d44f7ca4c81435b71fd14a5c58532b74eb1009c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf307ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe24318866107bd3bc76a765d799d667b4c000000c8019000c89b2d2be6cd19dc17cc322dc5640c2333ebd88bd25c1b4b2d12cbec3c51986379f3481a0055348b08c5814a89e3e5d52ee7ef42d4ffa15a2572ecbbf93f7e1f0a",
+  "wire_B_a_C_rev1": "c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922000000290000000001020200c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3081252f8154931b84c800214f74379b20000000000c800000076d5ba145370923250b4e6fd345dcc17f7b24865187d468c1583eec76e6b5f37552d2177d3ce05101f6de2b3d44f7ca4c81435b71fd14a5c58532b74eb1009c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf307ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe24318866107bd3bc76a765d799d667b4c000100c8032000c8b173b45dfbd37bbc9f648d3e1918dacd8376bb74c394c1db526a33d015ca51b1a432879c2dac6cb849eeb06864f14287c3622724cb7ad69458b5bc7612b1a60f",
+  "wire_B_a_C_rev1_equivoco": "c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922000000290000000001020200c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e922c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3081252f8154931b84c800214f74379b20000000000c800000076d5ba145370923250b4e6fd345dcc17f7b24865187d468c1583eec76e6b5f37552d2177d3ce05101f6de2b3d44f7ca4c81435b71fd14a5c58532b74eb1009c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf307ec28be16a811a6fd6ca5b4ed121ecd1e3a1fa5ae92be94d794f67188fe6fe24318866107bd3bc76a765d799d667b4c000100c8012c00c89e9047aaf6c72a35851b304942ee10d43ef554b0bc493fa2af4a4bb7a4cab230fad6d3a234788e97f7626d8c3d6ec1581f8861b9048e83810bc2f9474e7dda06",
+  "pruebas": [
+   {
+    "caso": "01 anuncio B->C, revision 0",
+    "t": 0,
+    "resultado": "aceptado, metrica=601"
+   },
+   {
+    "caso": "02 mismo anuncio repetido (identico)",
+    "t": 5,
+    "resultado": "aceptado, metrica=601"
+   },
+   {
+    "caso": "03 variante legitima por otro vecino (D), misma epoca y secuencia",
+    "t": 6,
+    "resultado": "aceptado, metrica=450"
+   },
+   {
+    "caso": "04 cambio legitimo de coste: B firma revision 1 (In_Cost 800)",
+    "t": 20,
+    "resultado": "aceptado, metrica=1000"
+   },
+   {
+    "caso": "05 REUTILIZACION: se presenta de nuevo la revision 0 de B (In_Cost 400)",
+    "t": 25,
+    "resultado": "R16 bloque sustituido (rev 0 < 1) de B"
+   },
+   {
+    "caso": "06 EQUIVOCACION: otro contenido de B con revision 1 (In_Cost 300)",
+    "t": 26,
+    "resultado": "R17 EQUIVOCACION de B: dos contenidos con la misma revision"
+   },
+   {
+    "caso": "07 C aprende por E que A->B esta en revision 1",
+    "t": 30,
+    "resultado": "aceptado, metrica=850"
+   },
+   {
+    "caso": "08 B presenta su revision 2 sobre el bloque A->B revision 0 ya sustituido",
+    "t": 31,
+    "resultado": "R16 bloque sustituido (rev 0 < 1) de A"
+   },
+   {
+    "caso": "09 B presenta su revision 2 sobre A->B revision 1",
+    "t": 32,
+    "resultado": "aceptado, metrica=1300"
+   },
+   {
+    "caso": "10 secuencia nueva: las revisiones vuelven a 0 y se aceptan",
+    "t": 60,
+    "resultado": "aceptado, metrica=601"
+   },
+   {
+    "caso": "11 anuncio de la secuencia anterior",
+    "t": 61,
+    "resultado": "R14 secuencia antigua"
+   },
+   {
+    "caso": "12 misma secuencia fuera de plazo (t0=60, t=241)",
+    "t": 241,
+    "resultado": "R15 caducado"
+   },
+   {
+    "caso": "13 Block_Rev alterado sin volver a firmar",
+    "t": 62,
+    "resultado": "R9 firma bloque 0"
+   },
+   {
+    "caso": "14 RIESGO ABIERTO: receptor que nunca vio la revision 1 acepta la revision 0",
+    "t": 25,
+    "resultado": "aceptado, metrica=601"
+   }
+  ]
+ },
+ "3_sondas": {
+  "prob_falsificacion_por_intento": 5.421010862427522e-20,
+  "ventanas_por_ano_a_100_sondas_s": 12318750,
+  "riesgo_acumulado_1_ano_un_intento_por_ventana": 6.678007756152904e-13,
+  "riesgo_acumulado_10_anos_10000_enlaces": 6.678007756152904e-08,
+  "intentos_para_riesgo_del_50_pct": 1.2786308645202655e+19,
+  "colision_de_nonce_en_una_ventana_de_256": 1.7694179454963432e-15,
+  "colision_de_nonce_en_un_ano": 2.1797017316083078e-08,
+  "token_128_bits_prob_por_intento": 2.938735877055719e-39,
+  "ataque_ronda2": {
+   "trama_corrupta_AEAD": "rechazada (trama 'perdida' para un receptor honesto)",
+   "nonce_recuperado_sin_verificar_tag": true,
+   "acuse_XOR_falso_aceptado": true
+  },
+  "token_v2": {
+   "token_correcto": "6c0588ba80e7e419",
+   "token_desde_trama_corrupta": "29378d76ac258309",
+   "coincide": false,
+   "fuerza_bruta_1_bit": {
+    "intentos": 805,
+    "recuperado": true
+   },
+   "candidatos_por_numero_de_bits_erroneos": {
+    "1": 2048.0,
+    "2": 2096128.0,
+    "3": 1429559296.0,
+    "4": 730862190080.0,
+    "8": 7.571365534761592e+21,
+    "16": 4.3166641429934056e+39
+   }
+  },
+  "acuse_v2": {
+   "etiqueta": "d0cb11184eb3fb6a",
+   "pruebas": {
+    "acuse honesto (251 de 256)": true,
+    "bitmap manipulado: declara las 256 con la etiqueta honesta": false,
+    "bitmap manipulado: declara las 256 e inventa los 5 tokens que faltan": false,
+    "declara menos de lo recibido (permitido: solo encarece)": true,
+    "replay del acuse en otra ventana (First_Probe_ID 2256)": false,
+    "replay del acuse en otra sesion de enlace": false
+   }
+  },
+  "separacion_ida_vuelta": [
+   {
+    "perdida_ida_real": 0.002,
+    "perdida_vuelta": 0.05,
+    "copias_del_acuse": 1,
+    "ventanas": 4000,
+    "ventanas_sin_acuse": 177,
+    "perdida_estimada": 0.046136
+   },
+   {
+    "perdida_ida_real": 0.002,
+    "perdida_vuelta": 0.05,
+    "copias_del_acuse": 3,
+    "ventanas": 4000,
+    "ventanas_sin_acuse": 0,
+    "perdida_estimada": 0.001957
+   },
+   {
+    "perdida_ida_real": 0.002,
+    "perdida_vuelta": 0.0,
+    "copias_del_acuse": 3,
+    "ventanas": 4000,
+    "ventanas_sin_acuse": 0,
+    "perdida_estimada": 0.001957
+   },
+   {
+    "perdida_ida_real": 0.0,
+    "perdida_vuelta": 0.05,
+    "copias_del_acuse": 3,
+    "ventanas": 4000,
+    "ventanas_sin_acuse": 0,
+    "perdida_estimada": 0.0
+   }
+  ],
+  "sesgo_teorico_con_3_copias_y_5pct_vuelta": 0.00012500000000000003
+ },
+ "4_identificadores_estado": {
+  "colision_si_se_eligieran_al_azar_sin_comprobar": [
+   {
+    "sesiones_activas": 100,
+    "bits32": 1.1525110219453165e-06,
+    "bits64": 2.683400376901623e-16
+   },
+   {
+    "sesiones_activas": 1000,
+    "bits32": 0.00011629214404943868,
+    "bits64": 2.7077949257825107e-14
+   },
+   {
+    "sesiones_activas": 10000,
+    "bits32": 0.011572881057089044,
+    "bits64": 2.710234380666967e-12
+   },
+   {
+    "sesiones_activas": 65536,
+    "bits32": 0.3934647128080159,
+    "bits64": 1.1641354546331936e-10
+   },
+   {
+    "sesiones_activas": 1000000,
+    "bits32": 1.0,
+    "bits64": 2.7105026839742053e-08
+   }
+  ],
+  "asignacion_con_comprobacion": {
+   "sesiones": 200000,
+   "duplicados": 0,
+   "reintentos": 3
+  },
+  "epoca": [
+   {
+    "boot": 41,
+    "wrap": 0,
+    "epoca": 176093659136
+   },
+   {
+    "boot": 41,
+    "wrap": 1,
+    "epoca": 176093659137
+   },
+   {
+    "boot": 41,
+    "wrap": 4000000,
+    "epoca": 176097659136
+   },
+   {
+    "boot": 42,
+    "wrap": 0,
+    "epoca": 180388626432
+   }
+  ],
+  "epoca_orden_correcto": true,
+  "efimera_reforzada": {
+   "misma_salida_RNG_boot_41": "71cac2e2a75926513e74357d73228ff08776ebaa60e595c4c4901dca0a1e6a01",
+   "misma_salida_RNG_boot_42": "f51b4cdef6c8e130a65206aa72582ad8335bb498314806a3753914c34b1b06ea",
+   "misma_salida_RNG_boot_41_indice_1": "2bd54d84a5327813b4c68266934919742713e81770c838bc0bfebc8703ca79ea",
+   "todas_distintas": true
+  },
+  "estado": {
+   "fichero_ejemplo": "4b4b5354000000290000000200000002c2d2a86c4e59dff1707fb5eb50aa1d96c40912180e99c81759510851ffe4e9220000000800000000c8e0c7e51c5edc1fcb15cf9bebf85b10cced5fef695669a9d9a2128eac2e8cf3000000030000000291ef48c4d6be36a3eaf424af337d673dec500315bc890d458c09047d151b09c7",
+   "pruebas": {
+    "01 fichero del ultimo arranque (41), TPM = 41": "cargado: 2 destinos, escritura 2",
+    "02 fichero alterado": "ARRANQUE EN FRIO: MAC invalido",
+    "03 rollback a un fichero del arranque 40": "ARRANQUE EN FRIO: fichero del arranque 40, el TPM dice 41 (rollback o apagado sin sellar)",
+    "04 sin fichero": "ARRANQUE EN FRIO: sin fichero",
+    "05 RIESGO ABIERTO: rollback a una escritura anterior del MISMO arranque": "cargado: 1 destinos, escritura 1"
+   }
+  },
+  "escrituras_TPM": "1 incremento de Boot_Counter por arranque; 0 por agotamiento de secuencia; 0 por destino"
+ }
+}
