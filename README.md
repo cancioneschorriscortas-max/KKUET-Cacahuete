@@ -57,3 +57,12 @@ Los hallazgos, como *issues* de este repositorio: qué falla, con qué entrada o
     python3 kkuet_vectors_r61.py > salida_r61.json
 
 Versiones exactas y detalles en [`referencia/LEEME.md`](referencia/LEEME.md). Todas las claves y semillas del código son públicas y de prueba.
+
+## Licencia
+
+Copyright 2026 Agarfal.
+
+- **Código** (`referencia/` y cualquier otro código del repositorio): [Apache License 2.0](LICENSE).
+- **Especificación y documentos** (`docs/`): [Creative Commons Atribución 4.0 Internacional (CC BY 4.0)](docs/LICENSE).
+
+Puedes usar, modificar y reimplementar todo ello citando la fuente.
