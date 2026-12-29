@@ -1,5 +1,10 @@
 # KKUET-Cacahuete
 
+![KKUET conceptual connector](assets/KKUET_concept_connector_R61.png)
+
+*Render conceptual generado por IA. No existe hardware.
+La imagen es ilustrativa y no representa un prototipo validado.*
+
 **Kinetic Keyed Universal Optical Ethernet Technology**: propuesta experimental de arquitectura de red óptica multifibra con identidad por certificado, cifrado salto a salto y encaminamiento firmado.
 
 > **Estado: diseño en papel con implementación de referencia. Se busca revisión externa.**
